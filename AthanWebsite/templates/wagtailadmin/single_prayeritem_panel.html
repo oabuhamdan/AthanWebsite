@@ -1,0 +1,14 @@
+{% load i18n %}
+<div class="panel">
+    <h2>{{ prayer_type_label|capfirst }}</h2>
+    {% if form %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+            <div style="margin-bottom:10px;">
+                <label>{{ field.label_tag }} {{ field }} {{ field.errors }}</label>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div style="color: red;">{% trans "Prayer object is missing!" %}</div>
+    {% endif %}
+</div>

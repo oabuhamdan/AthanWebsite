@@ -1,0 +1,136 @@
+/* Prayer Item Inline Panel Styles */
+.prayer-item-inline-panel {
+    margin: 1rem 0;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    background: Canvas;
+}
+
+.prayer-item-inline-panel fieldset {
+    border: none;
+    margin: 0;
+    padding: 1rem;
+}
+
+.prayer-item-inline-panel legend {
+    font-weight: 600;
+    font-size: 1.3em;
+    color: CanvasText;
+    margin-bottom: 0.5rem;
+    margin-top: 0.5rem;
+    padding: 0;
+}
+
+.prayer-item-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    align-items: start;
+}
+
+.full-span {
+  grid-column: 1 / -1; /* This tells it to span from the first to the last column */
+}
+
+
+.prayer-field {
+    margin-bottom: 0.75rem;
+}
+
+.prayer-field:last-child {
+    margin-bottom: 0;
+}
+
+.prayer-field .w-field__label {
+    display: block;
+    font-weight: 500;
+    color: CanvasText;
+    margin-bottom: 0.25rem;
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+}
+
+.prayer-field .w-field__input input[type="text"],
+.prayer-field .w-field__input input[type="time"],
+.prayer-field .w-field__input input[type="number"] {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    transition: border-color 0.2s ease;
+}
+
+.prayer-field .w-field__input input:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+}
+
+.prayer-checkboxes {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-top: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #d1d5db;
+}
+
+.prayer-checkboxes .w-field {
+    margin-bottom: 0;
+    display: flex;
+    align-items: center;
+}
+
+.prayer-checkboxes .w-field__input {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.prayer-checkboxes input[type="checkbox"] {
+    margin: 0;
+    width: 16px;
+    height: 16px;
+    accent-color: #3b82f6;
+    cursor: pointer;
+}
+
+.prayer-checkboxes .w-field__label {
+    margin: 0;
+    cursor: pointer;
+    user-select: none;
+    font-size: 0.875rem;
+    color: CanvasText;
+    line-height: 1.2;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .prayer-item-grid {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
+
+    .prayer-checkboxes {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+}
+
+/* Focus states and accessibility */
+.prayer-field input:focus,
+.prayer-checkboxes input:focus {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+}
+
+/* Hover states */
+.prayer-checkboxes .w-field__label:hover {
+    color: CanvasText;
+}
+
+.prayer-checkboxes .w-field:hover input[type="checkbox"] {
+    transform: scale(1.05);
+}

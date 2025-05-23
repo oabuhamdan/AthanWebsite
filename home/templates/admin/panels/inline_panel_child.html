@@ -1,0 +1,64 @@
+{% load i18n wagtailadmin_tags %}
+
+{% fragment as id %}inline_child_{{ child.form.prefix }}{% endfragment %}
+{% fragment as panel_id %}{{ id }}-panel{% endfragment %}
+<div data-inline-panel-child id="{{ id }}" data-contentpath-disabled>
+    {% fragment as header_controls %}
+        {% if can_order %}
+            <button type="button" class="button button--icon text-replace white" data-inline-panel-child-move-up
+                    title="{% trans 'Move up' %}">{% icon name="arrow-up" %}</button>
+            <button type="button" class="button button--icon text-replace white" data-inline-panel-child-move-down
+                    title="{% trans 'Move down' %}">{% icon name="arrow-down" %}</button>
+            <button type="button" class="button button--icon text-replace white" data-inline-panel-child-drag
+                    title="{% trans 'Drag' %}">{% icon name="grip" %}</button>
+        {% endif %}
+        {% if allow_delete %}
+            <button type="button" class="button button--icon text-replace white"
+                    id="{{ child.form.DELETE.id_for_label }}-button"
+                    title="{% trans 'Delete' %}">{% icon name="bin" %}</button>
+        {% endif %}
+    {% endfragment %}
+
+    <div class="prayer-item-inline-panel">
+        <fieldset class="w-field__wrapper">
+            {% fragment as heading %}
+                {{ child.instance.prayer_name }} Prayer Settings
+            {% endfragment %}
+            {% panel id=panel_id heading=heading heading_size="label" heading_level="3" header_controls=header_controls %}
+                {% if child.form.non_field_errors %}
+                    <ul>
+                        {% for error in child.form.non_field_errors %}
+                            <li class="error-message">
+                                <span>{{ error|escape }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+                {{ child.render_form_content }}
+            {% endpanel %}
+        </fieldset>
+    </div>
+</div>
+<style>
+    /* Prayer Item Inline Panel Styles - Compact Design */
+    .prayer-item-inline-panel {
+        margin: 0.5rem 0;
+        border: 1px solid #d1d5db;
+        border-radius: 4px;
+        background: Canvas;
+    }
+
+    .prayer-item-inline-panel fieldset {
+        border: none;
+        margin: 0;
+        padding: 0.75rem;
+    }
+
+    .prayer-item-inline-panel legend {
+        font-weight: 600;
+        font-size: 1.1em;
+        color: CanvasText;
+        margin-bottom: 0.5rem;
+        padding: 0;
+    }
+</style>

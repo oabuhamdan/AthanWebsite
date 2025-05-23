@@ -1,0 +1,140 @@
+{% load i18n %}
+{% load wagtailadmin_tags %}
+
+{{ children.prayer_name }}
+{{ children.prayer_name.block }}
+{{ children.prayer_name.block.name }}
+{{ children.prayer_name.id_for_label }}
+{{ children.prayer_name.block.required }}
+{{ children.prayer_name.render_form }}
+
+<div class="prayer-item-inline-panel">
+    <fieldset class="w-field__wrapper">
+        <legend class="w-field__label">
+            <label>Prayer Settings</label>
+        </legend>
+
+        <div class="prayer-item-grid">
+            <!-- Prayer Label -->
+            <div class="w-field prayer-field full-span">
+                <div class="w-field" data-field data-contentpath="{{ child.block.name }}">
+
+                    <label class="w-field__label" for="{{ children.prayer_name.id_for_label }}">
+                        {% trans "Prayer Label" %}
+                    </label>
+                    <div class="w-field__input">
+                        {{ children.prayer_name.render_form }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Athan Label -->
+            <div class="w-field prayer-field">
+                <label class="w-field__label" for="id_{{ field_name }}_athan_label">
+                    {% trans "Athan Label" %}
+                </label>
+                <div class="w-field__input">
+                    <input type="text"
+                           name="{{ field_name }}_athan_label"
+                           id="id_{{ field_name }}_athan_label"
+                           value="{{ prayer_item.athan_label }}"
+                           maxlength="20"
+                           class="w-field__input">
+                </div>
+            </div>
+
+            <!-- Iqama Label -->
+            <div class="w-field prayer-field">
+                <label class="w-field__label" for="id_{{ field_name }}_iqama_label">
+                    {% trans "Iqama Label" %}
+                </label>
+                <div class="w-field__input">
+                    <input type="text"
+                           name="{{ field_name }}_iqama_label"
+                           id="id_{{ field_name }}_iqama_label"
+                           value="{{ prayer_item.iqama_label }}"
+                           maxlength="20"
+                           class="w-field__input">
+                </div>
+            </div>
+
+            <!-- Iqama After -->
+            <div class="w-field prayer-field">
+                <label class="w-field__label" for="id_{{ field_name }}_iqama_after">
+                    {% trans "Iqama After (minutes)" %}
+                </label>
+                <div class="w-field__input">
+                    <input type="number"
+                           name="{{ field_name }}_iqama_after"
+                           id="id_{{ field_name }}_iqama_after"
+                           {% if prayer_item.iqama_after %}value="{{ prayer_item.iqama_after }}"{% endif %}
+                           min="0"
+                           class="w-field__input">
+                </div>
+            </div>
+
+            <!-- Boolean Fields -->
+            <div class="prayer-checkboxes">
+                <div class="w-field w-field--boolean_field prayer-field">
+                    <div class="w-field__input">
+                        <input type="hidden" name="{{ field_name }}_show_prayer" value="">
+                        <input type="checkbox"
+                               name="{{ field_name }}_show_prayer"
+                               id="id_{{ field_name }}_show_prayer"
+                               value="on"
+                               {% if prayer_item.show_prayer %}checked{% endif %}
+                               class="w-field__input">
+                        <label class="w-field__label" for="id_{{ field_name }}_show_prayer">
+                            {% trans "Show Prayer" %}
+                        </label>
+                    </div>
+                </div>
+
+                <div class="w-field w-field--boolean_field prayer-field">
+                    <div class="w-field__input">
+                        <input type="hidden" name="{{ field_name }}_play_athan" value="">
+                        <input type="checkbox"
+                               name="{{ field_name }}_play_athan"
+                               id="id_{{ field_name }}_play_athan"
+                               value="on"
+                               {% if prayer_item.play_athan %}checked{% endif %}
+                               class="w-field__input">
+                        <label class="w-field__label" for="id_{{ field_name }}_play_athan">
+                            {% trans "Play Athan" %}
+                        </label>
+                    </div>
+                </div>
+
+                <div class="w-field w-field--boolean_field prayer-field">
+                    <div class="w-field__input">
+                        <input type="hidden" name="{{ field_name }}_play_iqama" value="">
+                        <input type="checkbox"
+                               name="{{ field_name }}_play_iqama"
+                               id="id_{{ field_name }}_play_iqama"
+                               value="on"
+                               {% if prayer_item.play_iqama %}checked{% endif %}
+                               class="w-field__input">
+                        <label class="w-field__label" for="id_{{ field_name }}_play_iqama">
+                            {% trans "Play Iqama" %}
+                        </label>
+                    </div>
+                </div>
+
+                <div class="w-field w-field--boolean_field prayer-field">
+                    <div class="w-field__input">
+                        <input type="hidden" name="{{ field_name }}_next_prayer" value="">
+                        <input type="checkbox"
+                               name="{{ field_name }}_next_prayer"
+                               id="id_{{ field_name }}_next_prayer"
+                               value="on"
+                               {% if prayer_item.next_prayer %}checked{% endif %}
+                               class="w-field__input">
+                        <label class="w-field__label" for="id_{{ field_name }}_next_prayer">
+                            {% trans "Show To Next Prayer" %}
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </fieldset>
+</div>
