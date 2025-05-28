@@ -7,7 +7,7 @@ from wagtail.contrib.settings.models import BaseSiteSetting, register_setting
 class MosqueSettings(BaseSiteSetting):
     mosque_name = models.CharField(max_length=255)
     logo = models.ForeignKey(
-        'wagtailimages.Image',
+        'home.CustomImage',
         null=True, blank=True,
         on_delete=models.SET_NULL,
         related_name='+'
