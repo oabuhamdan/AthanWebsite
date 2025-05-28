@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load wagtailadmin_tags %}
+{% load wagtailcore_tags %}
+{% load wagtailimages_tags %}
+{% load static %}
+{% load filters %}
+
+
+{% block content %}
+    {% block settings %}
+        <div id="general-settings"
+             data-country="{{ settings.home.MosqueSettings.country }}"
+             data-city="{{ settings.home.MosqueSettings.city }}"
+             data-show-athan-popup="{{ page.show_athan_popup }}"
+             data-show-iqamah-popup="{{ page.show_iqama_popup }}"
+             data-show-ampm="{{ page.show_ampm }}"></div>
+        {% block extra_settings %}
+        {% endblock %}
+    {% endblock %}
+
+    {% block header %}
+        <div class="header">
+            {% if settings.home.MosqueSettings.logo %}
+                {% image settings.home.MosqueSettings.logo original class="logo" alt="Mosque Logo" %}
+            {% else %}
+                <img src="https://dummyimage.com/400x400/ffffff/000000&text=PLEASE+ADD+LOGO" class="logo"
+                     alt="Default Mosque Logo">
+            {% endif %}
+            <div class="name">{{ settings.home.MosqueSettings.mosque_name }}</div>
+            <div class="date-time">
+                <div id="current-time" class="time"></div>
+                <div class="date" id="hijri-date"></div>
+            </div>
+        </div>
+    {% endblock %}
+
+    {% block container %}
+    {% endblock %}
+
+    {% block footer %}
+    {% endblock %}
+
+    {% block athan_iqamah %}
+        <div id="notification-popup" class="modal">
+            <div class="modal-content">
+                <span id="popup-message"></span>
+            </div>
+        </div>
+        <audio id="athan-audio" src="/media/{{ settings.home.MosqueSettings.athan_audio }}"></audio>
+        <audio id="iqama-audio" src="/media/{{ settings.home.MosqueSettings.iqama_audio }}"></audio>
+    {% endblock %}
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/prayer_times_logic.js' %}"></script>
+    {% block inline_js %}
+    {% endblock %}
+{% endblock %}

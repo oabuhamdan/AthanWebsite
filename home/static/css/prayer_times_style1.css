@@ -21,49 +21,74 @@
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
-body, html {
-    width: 100%;
+html, body {
     height: 100%;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    width: 100vw;
     background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
 }
 
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    height: 100vh;
+    width: 100vw;
+}
+
+.prayer-card.show-False {
+    display: none;
+}
+
 .container {
+    flex: 1 1 auto;
+    min-height: 0; /* Crucial for overflow! */
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
     width: 100%;
-    min-height: 100vh;
+    height: 78%;
 }
 
 .header {
+    flex: 0 0 12vh;
+    height: 12vh;
+    min-height: 8vh;
     background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
     color: white;
-    padding: 2vh 3vw;
+    padding: 1vh 2vw;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    font-size: calc(1.0vh + 1vw);
+}
+
+.time {
+    font-size: 1.5em;
 }
 
 .logo {
-    width: 6vw;
+    width: 5vw;
+    height: auto;
 }
 
 .name {
-    font-size: 3vw;
+    font-size: calc(1.0vh + 1.5vw);
     font-weight: bold;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
 }
 
 .date-time {
     text-align: right;
-    font-size: 2.5vw;
-}
-
-.date-time .date {
-    font-size: 1.3vw;
 }
 
 .prayer-grid {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     gap: 2vw;
     padding: 2vh 2vw;
     flex-grow: 1;
@@ -93,27 +118,27 @@ body, html {
     font-size: 2.5vw;
 }
 
-.fajr .prayer-header {
+.Fajr .prayer-header {
     background-color: var(--fajr-color);
 }
 
-.sunrise .prayer-header {
+.Sunrise .prayer-header {
     background-color: var(--sunrise-color);
 }
 
-.dhuhr .prayer-header {
+.Dhuhr .prayer-header {
     background-color: var(--dhuhr-color);
 }
 
-.asr .prayer-header {
+.Asr .prayer-header {
     background-color: var(--asr-color);
 }
 
-.maghrib .prayer-header {
+.Maghrib .prayer-header {
     background-color: var(--maghrib-color);
 }
 
-.isha .prayer-header {
+.Isha .prayer-header {
     background-color: var(--isha-color);
 }
 
@@ -129,27 +154,27 @@ body, html {
     font-size: 4vw;
 }
 
-.fajr .icon-placeholder span {
+.Fajr .icon-placeholder span {
     color: var(--fajr-color);
 }
 
-.sunrise .icon-placeholder span {
+.Sunrise .icon-placeholder span {
     color: var(--sunrise-color);
 }
 
-.dhuhr .icon-placeholder span {
+.Dhuhr .icon-placeholder span {
     color: var(--dhuhr-color);
 }
 
-.asr .icon-placeholder span {
+.Asr .icon-placeholder span {
     color: var(--asr-color);
 }
 
-.maghrib .icon-placeholder span {
+.Maghrib .icon-placeholder span {
     color: var(--maghrib-color);
 }
 
-.isha .icon-placeholder span {
+.Isha .icon-placeholder span {
     color: var(--isha-color);
 }
 
@@ -163,22 +188,30 @@ body, html {
     font-weight: bold;
     margin-bottom: 0.5vh;
     color: var(--text-color);
-    font-size: 1.8vw;
+    font-size: calc(1.0vh + 1.0vw); /* This ties font size to height indirectly */
 }
 
 .time-value {
-    font-size: 4vw;
+    font-size: calc(1.5vh + 2.8vw); /* This ties font size to height indirectly */
     font-weight: bold;
     color: var(--text-color);
     margin-bottom: 1vh;
 }
 
+.ampm {
+    font-size: calc(0.8vh + 0.8vw); /* This ties font size to height indirectly */
+    color: inherit;
+}
+
 .footer {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    flex: 0 0 10vh;
+    height: 10vh;
+    min-height: 7vh;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     gap: 1vw;
     padding: 0 2vw;
-    margin-bottom: 0.5vh;
 }
 
 .footer-card {
@@ -189,33 +222,24 @@ body, html {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 2.5vw;
     font-weight: bold;
     color: white;
-    min-height: 10vh;
+    font-size: calc(1.0vh + 1.2vw); /* This ties font size to height indirectly */
 }
 
-.next-prayer {
+.footer-card.next-prayer {
     background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+    flex: 1 1 0;
 }
 
-.jumaa {
+.footer-card.jumaa {
+    flex: 3 1 0;
+    display: flex;
+    gap: 10px; /* optional, controls space between the items */
     background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+    justify-content: space-evenly;
 }
 
-
-.jumaa sup {
-    font-size: 0.5em;
-}
-
-.jumaa > div:not(:last-child)::after {
-    content: "•";
-    margin: 0 1vw;
-}
-
-.jumaa span + span {
-    margin-left: 0.5vw;
-}
 
 .current-prayer {
     box-shadow: 0 0 20px var(--highlight-color);
@@ -233,7 +257,6 @@ body, html {
     background-color: var(--primary-color);
     color: white;
     border-radius: 15px;
-    /*box-shadow: 0 0.4vw 0.8vw rgba(0, 0, 0, 0.2);*/
     z-index: 1000;
     font-size: clamp(1.5rem, 3vw, 2.5rem);
     justify-content: center;
@@ -243,6 +266,11 @@ body, html {
 }
 
 @media (max-width: 768px) {
+    body {
+        height: auto;
+        min-height: 100vh;
+    }
+
     .prayer-grid {
         grid-template-columns: repeat(2, 1fr);
         grid-template-rows: repeat(3, 1fr);
@@ -250,7 +278,9 @@ body, html {
     }
 
     .container {
-        padding-bottom: 2vh;
+        height: auto; /* Don't force vh, let it grow if needed */
+        min-height: 0;
+        overflow-y: auto;
     }
 
     .icon-placeholder {
@@ -281,23 +311,32 @@ body, html {
     }
 
     .footer {
-        grid-template-columns: 1fr;
-        gap: 3vw;
+        position: relative;
+        flex-direction: column
     }
 
     .footer-card {
         font-size: 5vw;
         padding: 2vh;
         min-height: 8vh;
-        word-break: break-word;
+        width: 100%;
+    }
+
+    .logo {
+        width: 20%;
+        height: auto;
     }
 
     .name {
-        font-size: 6vw;
+        font-size: 3vw;
+        max-width: 33%;
+        text-align: center;
     }
 
     .date-time {
-        font-size: 4vw;
+        font-size: 3vw;
+        max-width: 30%;
+        text-align: right;
     }
 
     .prayer-card {

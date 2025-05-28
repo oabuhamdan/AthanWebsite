@@ -22,7 +22,7 @@
     <div class="prayer-item-inline-panel">
         <fieldset class="w-field__wrapper">
             {% fragment as heading %}
-                {{ child.instance.prayer_name }} Prayer Settings
+               {{ child.instance.name }} Prayer Settings
             {% endfragment %}
             {% panel id=panel_id heading=heading heading_size="label" heading_level="3" header_controls=header_controls %}
                 {% if child.form.non_field_errors %}

@@ -1,9 +1,9 @@
 // Configuration will be loaded from file
-let CONFIG = {
-    iqamahTimes: {},
-    jumaaTimings: {}
+const CONFIG = {
+    'prayers': [],
+    'general_settings': {},
+    'ads_settings': {}
 };
-
 // Time Utilities
 const TimeUtils = {
     convertTo12HourFormat(time24, includeAMPM = false) {
@@ -57,7 +57,6 @@ const TimeUtils = {
             const hours = Math.floor(diff / (1000 * 60 * 60));
             const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
             const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-
             document.getElementById("to-next-athan").textContent =
                 `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
         }
@@ -74,27 +73,31 @@ const TimeUtils = {
 
 // Configuration Manager
 const ConfigManager = {
-    async loadConfig() {
-        const response = await fetch('config.json');
-        if (!response.ok) {
-            throw new Error(`HTTP error! Status: ${response.status}`);
+    loadConfig() {
+        const prayerCards = document.getElementsByClassName("prayer-card");
+        for (let i = 0; i < prayerCards.length; i++) {
+            const data = prayerCards[i].dataset;
+            if (data.show === "False") continue;
+            CONFIG['prayers'].push({...data});
         }
-        CONFIG = await response.json();
-        console.log("Configuration loaded successfully", CONFIG);
-
-        // Update Jumaa times in the UI
-        this.updateJumaaTimes();
-        return true;
+        const generalSettings = document.getElementById('general-settings');
+        if (generalSettings) {
+            CONFIG['general_settings'] = {
+                'country': generalSettings.dataset.contry || "USA",
+                'city': generalSettings.dataset.city || "Arlington",
+                'iqama_popup': generalSettings.dataset.showIqamaPopup === "True" || true,
+                'athan_popup': generalSettings.dataset.showAthanPopup === "True" || true,
+                'show_ampm': generalSettings.dataset.showAmpm === "True" || false,
+            };
+            const adsSettings = document.getElementById('ads-settings');
+            if (adsSettings) {
+                CONFIG['ads_settings'] = {
+                    'ticker_speed': parseInt(adsSettings.dataset.tickerSpeed, 10) || 30,
+                    'slideshow_speed': parseInt(adsSettings.dataset.slideshowSpeed, 10) || 30,
+                };
+            }
+        }
     },
-
-    updateJumaaTimes() {
-        if (CONFIG.jumaaTimings) {
-            document.getElementById("jumaa1-time").textContent =
-                TimeUtils.convertTo12HourFormat(CONFIG.jumaaTimings.Jumaa1, false);
-            document.getElementById("jumaa2-time").textContent =
-                TimeUtils.convertTo12HourFormat(CONFIG.jumaaTimings.Jumaa2, false);
-        }
-    }
 };
 
 // Prayer Manager
@@ -102,7 +105,10 @@ const PrayerManager = {
     prayerTimes: {},
 
     async fetchPrayerTimes() {
-        const url = "https://api.aladhan.com/v1/timingsByCity/today?city=Arlington&country=USA";
+// Read the data attributes
+        const country = CONFIG['general_settings']['country'];
+        const city = CONFIG['general_settings']['city'];
+        const url = `https://api.aladhan.com/v1/timingsByCity/today?city=${encodeURIComponent(city)}&country=${encodeURIComponent(country)}`;
         try {
             const response = await fetch(url);
             const data = await response.json();
@@ -112,19 +118,11 @@ const PrayerManager = {
             this.prayerTimes = timings; // Store the original 24-hour times
             this.updateAthanTimes(timings);
             this.updateIqamahTimes(timings);
-            this.updateIshraqTime(timings.Sunrise);
             this.updateHijriDate(hijriDate);
-            this.setupPrayerNotifications(timings);
 
         } catch (error) {
             console.error("Error fetching prayer times:", error);
         }
-    },
-
-    updateIshraqTime(sunriseTime) {
-        const ishraqTime = TimeUtils.addMinutesToTime(sunriseTime, 15);
-        document.getElementById("ishraq-time").innerHTML =
-            TimeUtils.convertTo12HourFormat(ishraqTime, false);
     },
 
     updateHijriDate(hijriDate) {
@@ -134,49 +132,28 @@ const PrayerManager = {
     },
 
     updateAthanTimes(timings) {
-        const prayers = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
-        prayers.forEach((prayer) => {
-            document.getElementById(`${prayer.toLowerCase()}-athan`).innerHTML =
-                TimeUtils.convertTo12HourFormat(timings[prayer], false);
+        CONFIG["prayers"].forEach((prayer) => {
+            const name = prayer.name;
+            document.getElementById(`${name}-athan`).innerHTML =
+                TimeUtils.convertTo12HourFormat(timings[name], CONFIG['general_settings']['show_ampm']);
         });
-        document.getElementById("sunrise-time").innerHTML =
-            TimeUtils.convertTo12HourFormat(timings.Sunrise, false);
     },
 
     updateIqamahTimes(timings) {
         const isOnlyDigits = str => /^\d+$/.test(str);
-        for (const prayer in CONFIG.iqamahTimes) {
-            const iqamah = CONFIG.iqamahTimes[prayer];
-            const athanTime = timings[prayer];
+        CONFIG["prayers"].forEach((prayer) => {
+            const athanTime = timings[prayer.name]
+            let iqamaTime = prayer.iqamaTime;
 
-            if (isOnlyDigits(iqamah)) {
-                // Special handling - add minutes to athan time
-                const iqamahTime = TimeUtils.addMinutesToTime(athanTime, iqamah);
-                document.getElementById(`${prayer.toLowerCase()}-iqamah`).innerHTML =
-                    TimeUtils.convertTo12HourFormat(iqamahTime, false);
-            } else {
-                document.getElementById(`${prayer.toLowerCase()}-iqamah`).innerHTML =
-                    TimeUtils.convertTo12HourFormat(iqamah, false);
+            if (isOnlyDigits(iqamaTime)) {
+                iqamaTime = TimeUtils.addMinutesToTime(athanTime, iqamaTime);
             }
-        }
-    },
+            document.getElementById(`${prayer.name}-iqama`).innerHTML =
+                TimeUtils.convertTo12HourFormat(iqamaTime, CONFIG['general_settings']['show_ampm']);
 
-    setupPrayerNotifications(timings) {
-        const prayers = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
-        prayers.forEach(prayer => {
-            const athanTime = timings[prayer];
-            let iqamahTime;
-
-            if (prayer === 'Maghrib') {
-                // For Maghrib, calculate iqamah time by adding minutes
-                iqamahTime = TimeUtils.addMinutesToTime(athanTime, CONFIG.iqamahTimes[prayer]);
-            } else {
-                iqamahTime = CONFIG.iqamahTimes[prayer];
-            }
-
-            NotificationManager.schedulePrayerNotifications(prayer, athanTime, iqamahTime);
+            NotificationManager.schedulePrayerNotifications(prayer.name, athanTime, iqamaTime);
         });
-    }
+    },
 };
 
 // Notification Manager
@@ -185,16 +162,22 @@ const NotificationManager = {
         const now = new Date();
         const athanDate = TimeUtils.createTimeDate(athanTime);
         const iqamahDate = TimeUtils.createTimeDate(iqamahTime);
-        const tile = document.getElementById(`${prayerName.toLowerCase()}-tile`);
+        const tile = document.getElementById(`${prayerName}`);
 
         // Clear existing highlight
         tile.classList.remove('current-prayer');
 
-        // Check if we're between athan and iqamah
         if (now >= athanDate && now < iqamahDate) {
             this.handleCurrentPrayer(tile, prayerName, iqamahDate);
         } else if (now < athanDate) {
             this.handleUpcomingPrayer(tile, prayerName, athanDate, iqamahDate);
+            // Schedule Athan notification at athan time
+            const timeUntilAthan = athanDate - now;
+            if (CONFIG['general_settings']['athan_popup'] && timeUntilAthan > 0) {
+                setTimeout(() => {
+                    this.showAthanNotification(prayerName);
+                }, timeUntilAthan);
+            }
         }
     },
 
@@ -210,7 +193,7 @@ const NotificationManager = {
             }, timeUntilIqamah);
 
             const timeUntilNotification = timeUntilIqamah - (30 * 1000);
-            if (timeUntilNotification > 0) {
+            if (CONFIG['general_settings']['iqama_popup'] && timeUntilNotification > 0) {
                 setTimeout(() => {
                     this.showIqamahNotification(prayerName);
                 }, timeUntilNotification);
@@ -244,24 +227,36 @@ const NotificationManager = {
     },
 
     showIqamahNotification(prayerName) {
-        this.showPopup(`30 Seconds to ${prayerName} Iqamah`);
-        this.playSound();
+        this.showPopup(`${iqamaNotifCounter} Seconds to ${prayerName} Iqama!`, 30);
+        this.playSound('iqama');
     },
 
-    showPopup(message) {
-        const popup = document.getElementById("iqamah-popup");
+    showAthanNotification(prayerName) {
+        this.showPopup(`${prayerName} Athan Right Now!`, 30);
+        this.playSound('athan');
+    },
+
+
+    showPopup(message, notifCounter) {
+        const popup = document.getElementById("notification-popup");
         const popupMessage = document.getElementById("popup-message");
         popupMessage.textContent = message;
         popup.classList.add("active", "pulse");
 
         setTimeout(() => {
             popup.classList.remove("active", "pulse");
-        }, 10000);
+        }, notifCounter * 1000);
     },
 
-    playSound() {
-        const audio = document.getElementById("iqamah-sound");
-        audio.play();
+    playSound(type) {
+        const audio = document.getElementById(`${type}-audio`);
+        if (audio) {
+            audio.play().catch((e) => {
+                console.error("Audio playback failed:", e);
+            });
+        } else {
+            console.warn(`Audio element #${type}-audio not found!`);
+        }
     }
 };
 
@@ -285,14 +280,59 @@ const ScheduleManager = {
     }
 };
 
+const UIManager = {
+    initializeNewsTicker() {
+        const ticker = document.getElementById("news-ticker");
+        if (ticker) {
+            const tickerContent = document.querySelector(".ticker-content");
+
+            ticker.style.display = 'block';
+
+            // Get the width of the content (how far it needs to scroll)
+            const contentWidth = tickerContent.offsetWidth;
+
+            // CONFIG['ads_settings']['ticker_speed'] should be px per second, or whatever you use
+            const duration = contentWidth / CONFIG['ads_settings']['ticker_speed'];
+
+            // Set the animation with the correct duration
+            tickerContent.style.animation = `ticker-scroll ${duration}s linear infinite`;
+        }
+    },
+
+    initializeSlideshow() {
+        const slide_show = document.getElementById("slide-show");
+        if (slide_show) {
+            const images = slide_show.querySelectorAll(".slideshow-image");
+            let currentImageIndex = 0;
+
+            function changeSlideshowImage() {
+                if (images.length === 0) return;
+
+                images[currentImageIndex].classList.remove("active");
+                currentImageIndex = (currentImageIndex + 1) % images.length;
+                images[currentImageIndex].classList.add("active");
+            }
+
+            if (images.length > 0) {
+                images[0].classList.add("active");
+            }
+            setInterval(changeSlideshowImage, CONFIG['ads_settings']['slideshow_speed'] * 1000);
+        }
+    }
+};
+
 // Initialization
 async function initialize() {
-    await ConfigManager.loadConfig();
+    ConfigManager.loadConfig();
     await PrayerManager.fetchPrayerTimes();
     TimeUtils.updateCurrentTime();
     ScheduleManager.schedulePrayerTimesFetch();
+    UIManager.initializeSlideshow();
+    UIManager.initializeNewsTicker();
     setInterval(TimeUtils.updateCurrentTime, 1000);
-    setInterval(TimeUtils.timeToNextAthan, 1000);
+    if (document.getElementById("to-next-athan") !== null) {
+        setInterval(TimeUtils.timeToNextAthan, 1000);
+    }
     setTimeout(() => {
         location.reload();
     }, 21600000); //43200000 (12 hours in milliseconds) - currently set to 6 hours
