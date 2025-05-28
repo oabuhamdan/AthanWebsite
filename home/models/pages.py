@@ -1,13 +1,13 @@
 from django.core.validators import MaxValueValidator
+from django.db import models
+from wagtail import blocks
+from wagtail.admin.panels import FieldPanel, FieldRowPanel
+from wagtail.fields import StreamField
 from wagtail.images.blocks import ImageChooserBlock
 from wagtail.models import Page
-from wagtail.fields import StreamField
-from wagtail.admin.panels import FieldPanel, FieldRowPanel
-from wagtail import blocks
 
-from .base import AbstractPrayerTimesPage
 from home.panels import PrayersInlinePanel
-from django.db import models
+from .base import AbstractPrayerTimesPage
 
 
 class PrayerTimesPage(AbstractPrayerTimesPage):

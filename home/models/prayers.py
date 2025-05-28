@@ -1,7 +1,7 @@
-from wagtail.admin.panels import FieldPanel, FieldRowPanel
-from modelcluster.fields import ParentalKey
-from wagtail.models import Orderable
 from django.db import models
+from modelcluster.fields import ParentalKey
+from wagtail.admin.panels import FieldPanel, FieldRowPanel
+from wagtail.models import Orderable
 
 
 class PrayerSettings(models.Model):

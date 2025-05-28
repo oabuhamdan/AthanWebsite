@@ -30,13 +30,12 @@ WORKDIR /app
 # Set permissions for the app directory
 RUN chown wagtail:wagtail /app
 
-# Copy source code
+# Copy source code and start.sh
 COPY --chown=wagtail:wagtail . .
+COPY start.sh /app/start.sh
+RUN chown wagtail:wagtail /app/start.sh && chmod +x /app/start.sh
 
 USER wagtail
 
-# Remove collectstatic, migrations, and custom init from build!
-# These must run at runtime, not build-time, to ensure they reflect the real database and env
-
-# ENTRYPOINT or CMD uses a start script (which you’ll write)
+# Final entry point
 CMD ["./start.sh"]

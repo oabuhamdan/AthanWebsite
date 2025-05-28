@@ -1,6 +1,7 @@
-from wagtail.images.models import AbstractImage, AbstractRendition, Image
 from django.core.exceptions import ValidationError
 from django.db import models
+from wagtail.images.models import AbstractImage, AbstractRendition, Image
+
 
 class CustomImage(AbstractImage):
     admin_form_fields = Image.admin_form_fields

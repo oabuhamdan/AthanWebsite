@@ -1,8 +1,8 @@
 from django.db import models
-from wagtail.admin.panels import FieldRowPanel, FieldPanel, InlinePanel
-from wagtail.contrib.settings.models import register_setting, BaseSiteSetting
 from modelcluster.fields import ParentalKey
 from modelcluster.models import ClusterableModel
+from wagtail.admin.panels import FieldRowPanel, FieldPanel, InlinePanel
+from wagtail.contrib.settings.models import register_setting, BaseSiteSetting
 
 
 class JumaaItems(models.Model):

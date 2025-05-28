@@ -1,6 +1,7 @@
-from wagtail.models import Page
 from django.core.exceptions import ValidationError
 from django.db import models
+from wagtail.models import Page
+
 
 class SiteRootPage(Page):
     template = 'site_root_page.html'

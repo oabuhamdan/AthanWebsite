@@ -1,13 +1,11 @@
 # yourapp/management/commands/init_site.py
 import os
 
-from django.core.files import File
 from django.core.management.base import BaseCommand
 from wagtail.models import Page, Site
 
-from AthanWebsite.settings import base
 from home.models import SiteRootPage, MosqueSettings
-from django.contrib.auth import get_user_model
+
 
 class Command(BaseCommand):
     help = 'Ensures SiteRootPage exists'
