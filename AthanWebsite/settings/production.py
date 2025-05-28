@@ -5,5 +5,7 @@ from .base import *
 SECRET_KEY = get_random_secret_key()
 DEBUG = False
 
-ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "127.0.0.1").split()
-CSRF_TRUSTED_ORIGINS = os.environ.get("ALLOWED_HOSTS", "127.0.0.1").split()
+env_hosts = [host.strip() for host in os.environ.get("ALLOWED_HOSTS", "").split(",")]
+local_hosts = ["127.0.0.1", "localhost"]
+ALLOWED_HOSTS = local_hosts + env_hosts
+CSRF_TRUSTED_ORIGINS = ["http://" + h for h in local_hosts] + ["https://" + h for h in env_hosts]
