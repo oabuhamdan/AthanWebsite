@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError
 from django.db import models
 
 class SiteRootPage(Page):
+    template = 'site_root_page.html'
     subpage_types = ['home.PrayerTimesPage', 'home.SlideshowPage']
     parent_page_types = ['wagtailcore.Page']
 

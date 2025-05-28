@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags %}
+{% wagtail_site as current_site %}
+
+{% block content %}
+    <h1>About This Site</h1>
+    <p><strong>Creator:</strong> Osama Abu Hamdan</p>
+    <p><strong>Portfolio:</strong> <a href="https://oabuhamdan.com" target="_blank">oabuhamdan.com</a></p>
+    <p><strong>Contact: </strong><a href="mailto:osamaabuhamdan@yahoo.com">Email Me</a></p>
+    <h2>Top-Level Pages</h2>
+    <ul>
+        {% for child in page.get_children.live %}
+            <li><a href="{{ child.url }}">{{ child.title }}</a></li>
+        {% empty %}
+            <li>No subpages found.</li>
+        {% endfor %}
+    </ul>
+{% endblock %}
