@@ -6,3 +6,4 @@ SECRET_KEY = get_random_secret_key()
 DEBUG = False
 
 ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "127.0.0.1").split()
+CSRF_TRUSTED_ORIGINS = os.environ.get("ALLOWED_HOSTS", "127.0.0.1").split()
