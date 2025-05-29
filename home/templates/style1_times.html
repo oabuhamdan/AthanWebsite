@@ -7,6 +7,12 @@
 {% block extra_css %}
     <link rel="stylesheet" href="{% static 'css/prayer_times_style1.css' %}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        :root {
+            --primary-color: {{ settings.home.MosqueSettings.main_color }};
+            --secondary-color: {{ settings.home.MosqueSettings.secondary_color }};
+        }
+    </style>
 {% endblock extra_css %}
 
 {% block container %}
@@ -17,17 +23,19 @@
                      data-name="{{ prayer.name }}" data-iqama-time="{{ prayer.name|iqama_time }}"
                      data-show="{{ prayer.show }}" data-play-athan="{{ prayer.play_athan }}"
                      data-play-iqama="{{ prayer.play_iqama }}" data-next-prayer="{{ prayer.next_prayer }}">
-                    <div class="prayer-header">{{ prayer.label }}</div>
-                    <div class="icon-placeholder">
-                        <span class="{{ prayer.name }}"></span>
-                    </div>
-                    <div class="time-container">
-                        <div class="time-label">{{ prayer.athan_label }}</div>
-                        <div id="{{ prayer.name }}-athan" class="time-value"></div>
-                    </div>
-                    <div class="time-container">
-                        <div class="time-label">{{ prayer.iqama_label }}</div>
-                        <div id="{{ prayer.name }}-iqama" class="time-value"></div>
+                    <div class="prayer-card-header">{{ prayer.label }}</div>
+                    <div class="prayer-card-content">
+                        <div class="icon-placeholder">
+                            <span class="{{ prayer.name }}"></span>
+                        </div>
+                        <div class="time-container">
+                            <div class="time-label">{{ prayer.athan_label }}</div>
+                            <div id="{{ prayer.name }}-athan" class="time-value"></div>
+                        </div>
+                        <div class="time-container">
+                            <div class="time-label">{{ prayer.iqama_label }}</div>
+                            <div id="{{ prayer.name }}-iqama" class="time-value"></div>
+                        </div>
                     </div>
                 </div>
             {% endfor %}
