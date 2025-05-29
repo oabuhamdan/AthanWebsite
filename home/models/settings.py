@@ -1,7 +1,7 @@
 from django.db import models
 from wagtail.admin.panels import FieldPanel, FieldRowPanel
 from wagtail.contrib.settings.models import BaseSiteSetting, register_setting
-
+from colorfield.fields import ColorField
 
 @register_setting
 class MosqueSettings(BaseSiteSetting):
@@ -16,8 +16,8 @@ class MosqueSettings(BaseSiteSetting):
     country = models.CharField(max_length=100, default='USA')
     athan_audio = models.FileField(upload_to='audio/', null=True, blank=True)
     iqama_audio = models.FileField(upload_to='audio/', null=True, blank=True)
-    main_color = models.CharField(max_length=7, default='#000000')
-    secondary_color = models.CharField(max_length=7, default='#000000')
+    main_color = ColorField(default='#000000')
+    secondary_color = ColorField(default='#000000')
 
     panels = [
         FieldRowPanel([
