@@ -5,6 +5,18 @@
 {% load static %}
 {% load filters %}
 
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/style1_base.css' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        :root {
+            --primary-color: {{ settings.home.MosqueSettings.main_color }};
+            --secondary-color: {{ settings.home.MosqueSettings.secondary_color }};
+        }
+    </style>
+    {% block file_specific_css %}
+    {% endblock %}
+{% endblock extra_css %}
 
 {% block content %}
     {% block settings %}

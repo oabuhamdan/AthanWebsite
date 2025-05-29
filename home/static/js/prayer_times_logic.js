@@ -74,7 +74,7 @@ const TimeUtils = {
 // Configuration Manager
 const ConfigManager = {
     loadConfig() {
-        const prayerCards = document.getElementsByClassName("prayer-card");
+        const prayerCards = document.querySelectorAll("#Fajr, #Sunrise, #Dhuhr, #Asr, #Maghrib, #Isha");
         for (let i = 0; i < prayerCards.length; i++) {
             const data = prayerCards[i].dataset;
             if (data.show === "False") continue;
@@ -241,10 +241,10 @@ const NotificationManager = {
         const popup = document.getElementById("notification-popup");
         const popupMessage = document.getElementById("popup-message");
         popupMessage.textContent = message;
-        popup.classList.add("active", "pulse");
+        popup.classList.add("active");
 
         setTimeout(() => {
-            popup.classList.remove("active", "pulse");
+            popup.classList.remove("active");
         }, notifCounter * 1000);
     },
 

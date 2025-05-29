@@ -5,16 +5,9 @@
 {% load filters %}
 {% load static %}
 
-{% block extra_css %}
-    <link rel="stylesheet" href="{% static 'css/ads_panel_style1.css' %}">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <style>
-        :root {
-            --primary-color: {{ settings.home.MosqueSettings.main_color }};
-            --secondary-color: {{ settings.home.MosqueSettings.secondary_color }};
-        }
-    </style>
-{% endblock extra_css %}
+{% block file_specific_css %}
+        <link rel="stylesheet" href="{% static 'css/style1_slide.css' %}">
+{% endblock %}
 
 {% block extra_settings %}
     <div id="ads-settings"
@@ -31,8 +24,8 @@
                      data-name="{{ prayer.name }}" data-iqama-time="{{ prayer.name|iqama_time }}"
                      data-show="{{ prayer.show }}" data-play-athan="{{ prayer.play_athan }}"
                      data-play-iqama="{{ prayer.play_iqama }}" data-next-prayer="{{ prayer.next_prayer }}">
-                    <div class="prayer-header">{{ prayer.label }}</div>
-                    <div class="content">
+                    <div class="prayer-card-header">{{ prayer.label }}</div>
+                    <div class="prayer-card-content">
                         <div class="time-container">
                             <span class="time-label">{{ prayer.athan_label }}</span>
                             <span id="{{ prayer.name }}-athan" class="time-value"></span>
@@ -47,9 +40,9 @@
 
             {% if page.show_jumaa_times %}
                 {% for jumaa in settings.home.JumaaSettings.jumaa_times.all %}
-                    <div class="jumaa-card Jumaa">
-                        <div class="prayer-header ">{{ jumaa.label }}</div>
-                        <div class="content">
+                    <div class="prayer-card Jumaa">
+                        <div class="prayer-card-header">{{ jumaa.label }}</div>
+                        <div class="prayer-card-content">
                             <div class="time-container">
                                 <span class="time-label">Time</span>
                                 <span class="time-value">{{ jumaa.time|date:"h:i" }}</span>
@@ -73,18 +66,20 @@
 {% endblock %}
 
 {% block footer %}
-    {% if page.ticker %}
-        <div id="news-ticker" class="news-ticker">
-            <div class="ticker-content">
-                {% for news in page.ticker %}
-                    <div class="news-item">{{ news }}</div>
-                    {% if not forloop.last %}
-                        <div class="news-separator">•</div>
-                    {% endif %}
-                {% endfor %}
+    <div class="footer">
+        {% if page.ticker %}
+            <div id="news-ticker" class="news-ticker">
+                <div class="ticker-content">
+                    {% for news in page.ticker %}
+                        <div class="news-item">{{ news }}</div>
+                        {% if not forloop.last %}
+                            <div class="news-separator">•</div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
             </div>
-        </div>
-    {% endif %}
+        {% endif %}
+    </div>
 {% endblock %}
 
 {% block inline_js %}
