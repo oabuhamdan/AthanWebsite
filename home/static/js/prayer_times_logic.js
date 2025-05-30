@@ -227,7 +227,7 @@ const NotificationManager = {
     },
 
     showIqamahNotification(prayerName) {
-        this.showPopup(`${iqamaNotifCounter} Seconds to ${prayerName} Iqama!`, 30);
+        this.showPopup(`30 Seconds to ${prayerName} Iqama!`, 30);
         this.playSound('iqama');
     },
 
