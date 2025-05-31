@@ -40,11 +40,11 @@ const TimeUtils = {
 
     timeToNextAthan() {
         const now = new Date();
-        const prayerTimes = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]
-            .map(prayer => TimeUtils.createTimeDate(PrayerManager.prayerTimes[prayer]));
+        const prayerTimes = CONFIG['prayers'].filter(prayer => prayer.nextPrayer === "True")
+            .map(prayer => TimeUtils.createTimeDate(PrayerManager.prayerTimes[prayer.name]));
 
         // Handle next day's Fajr if current time is after Isha
-        if (now > prayerTimes[4]) {
+        if (now > prayerTimes[prayerTimes.length - 1]) {
             const nextDayFajr = new Date(prayerTimes[0]);
             nextDayFajr.setDate(nextDayFajr.getDate() + 1);
             prayerTimes.push(nextDayFajr);
@@ -83,17 +83,17 @@ const ConfigManager = {
         const generalSettings = document.getElementById('general-settings');
         if (generalSettings) {
             CONFIG['general_settings'] = {
-                'country': generalSettings.dataset.contry || "USA",
-                'city': generalSettings.dataset.city || "Arlington",
-                'iqama_popup': generalSettings.dataset.showIqamaPopup === "True" || true,
-                'athan_popup': generalSettings.dataset.showAthanPopup === "True" || true,
-                'show_ampm': generalSettings.dataset.showAmpm === "True" || false,
+                'country': generalSettings.dataset.contry,
+                'city': generalSettings.dataset.city,
+                'iqama_popup': generalSettings.dataset.showIqamaPopup === "True",
+                'athan_popup': generalSettings.dataset.showAthanPopup === "True",
+                'show_ampm': generalSettings.dataset.showAmpm === "True",
             };
             const adsSettings = document.getElementById('ads-settings');
             if (adsSettings) {
                 CONFIG['ads_settings'] = {
-                    'ticker_speed': parseInt(adsSettings.dataset.tickerSpeed, 10) || 30,
-                    'slideshow_speed': parseInt(adsSettings.dataset.slideshowSpeed, 10) || 30,
+                    'ticker_speed': parseInt(adsSettings.dataset.tickerSpeed, 10),
+                    'slideshow_speed': parseInt(adsSettings.dataset.slideshowSpeed, 10),
                 };
             }
         }
