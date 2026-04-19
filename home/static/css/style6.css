@@ -57,7 +57,7 @@ body {
 
 .name {
     color: #ffffff;
-    font-size: clamp(1.2rem, 4vmin, 3rem);
+    font-size: calc(clamp(1rem, 3.2vmin, 2.4rem) * var(--font-multiplier-headers, 1));
     text-transform: uppercase;
     letter-spacing: 0.15em;
     font-weight: 700;
@@ -76,7 +76,7 @@ body {
 }
 
 .date-time .time {
-    font-size: clamp(1.8rem, 6vmin, 5rem);
+    font-size: calc(clamp(1.4rem, 4.8vmin, 4rem) * var(--font-multiplier-headers, 1));
     font-weight: 800;
     color: #ffffff;
     letter-spacing: -0.03em;
@@ -84,13 +84,13 @@ body {
 }
 
 .date-time .date {
-    font-size: clamp(0.8rem, 2vmin, 1.3rem);
+    font-size: calc(clamp(0.6rem, 1.6vmin, 1rem) * var(--font-multiplier-headers, 1));
     color: rgba(255, 255, 255, 0.85);
     letter-spacing: 0.05em;
 }
 
 .ampm {
-    font-size: clamp(0.5rem, 1.2vw, 0.8rem);
+    font-size: calc(clamp(0.4rem, 1vw, 0.6rem) * var(--font-multiplier-headers, 1));
     color: rgba(255, 255, 255, 0.7);
     margin-left: 0.3ch;
 }
@@ -126,7 +126,7 @@ body {
 .prayer-card-header {
     background: transparent !important;
     color: var(--text-muted);
-    font-size: clamp(0.7rem, 1vw, 1.2rem);
+    font-size: calc(clamp(0.55rem, 0.8vw, 1rem) * var(--font-multiplier-headers, 1));
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.15em;
@@ -173,27 +173,27 @@ body {
     color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.15em;
-    font-size: clamp(0.6rem, 0.8vw, 0.8rem);
+    font-size: calc(clamp(0.5rem, 0.65vw, 0.65rem) * var(--font-multiplier-labels, 1));
 }
 
 .time-value {
     font-weight: 700;
     color: var(--text-color);
-    font-size: clamp(1rem, calc(1vh + 1.5vw), 2.5rem);
+    font-size: calc(clamp(0.8rem, calc(0.8vh + 1.2vw), 2rem) * var(--font-multiplier-time-values, 1));
     letter-spacing: -0.02em;
 }
 
 /* Athan = subdued, Iqama = prominent */
-.time-container:first-child .time-label { color: var(--text-muted); font-size: clamp(0.5rem, 0.65vw, 0.65rem); opacity: 0.7; }
-.time-container:first-child .time-value { color: var(--text-muted); font-size: clamp(0.8rem, calc(0.6vh + 1vw), 1.6rem); font-weight: 600; }
-.time-container:last-child .time-label { color: var(--primary-color); font-weight: 700; font-size: clamp(0.55rem, 0.7vw, 0.7rem); }
-.time-container:last-child .time-value { font-weight: 800; font-size: clamp(1.1rem, calc(1.2vh + 1.8vw), 2.8rem); }
+.time-container:first-child .time-label { color: var(--text-muted); font-size: calc(clamp(0.4rem, 0.5vw, 0.5rem) * var(--font-multiplier-labels, 1)); opacity: 0.7; }
+.time-container:first-child .time-value { color: var(--text-muted); font-size: calc(clamp(0.65rem, calc(0.5vh + 0.8vw), 1.3rem) * var(--font-multiplier-time-values, 1)); font-weight: 600; }
+.time-container:last-child .time-label { color: var(--primary-color); font-weight: 700; font-size: calc(clamp(0.45rem, 0.55vw, 0.55rem) * var(--font-multiplier-labels, 1)); }
+.time-container:last-child .time-value { font-weight: 800; font-size: calc(clamp(0.9rem, calc(1vh + 1.5vw), 2.2rem) * var(--font-multiplier-time-values, 1)); }
 
 /* Jumaa cards — side-by-side in single row */
 .Jumaa { padding: 0.8vmin 2vmin; }
 .Jumaa .prayer-card-content { gap: 1vw; }
 .Jumaa .time-container:first-child .time-value,
-.Jumaa .time-container:last-child .time-value { font-size: clamp(0.85rem, calc(0.8vh + 1vw), 1.8rem); color: var(--secondary-color); font-weight: 700; }
+.Jumaa .time-container:last-child .time-value { font-size: calc(clamp(0.7rem, calc(0.6vh + 0.8vw), 1.4rem) * var(--font-multiplier-time-values, 1)); color: var(--secondary-color); font-weight: 700; }
 .Jumaa .time-container:first-child .time-label,
 .Jumaa .time-container:last-child .time-label { color: var(--secondary-color); opacity: 0.8; }
 
@@ -212,7 +212,7 @@ body {
 
 .current-prayer .time-value {
     color: var(--primary-color);
-    font-size: clamp(1.2rem, calc(1.5vh + 2vw), 3.5rem);
+    font-size: calc(clamp(1rem, calc(1.2vh + 1.6vw), 2.8rem) * var(--font-multiplier-headers, 1));
 }
 
 .current-prayer .time-label {
@@ -313,7 +313,7 @@ body {
     height: 100%;
     background: transparent;
     color: #ffffff;
-    font-size: clamp(12px, 1.5vw, 16px);
+    font-size: calc(clamp(10px, 1.2vw, 13px) * var(--font-multiplier-footers, 1));
     display: flex;
     align-items: center;
     overflow: hidden;
@@ -376,7 +376,7 @@ body {
     .name {
         position: static;
         transform: none;
-        font-size: clamp(1rem, 4vw, 1.5rem);
+        font-size: calc(clamp(0.8rem, 3.2vw, 1.2rem) * var(--font-multiplier-headers, 1));
         max-width: 90%;
     }
 
@@ -412,23 +412,55 @@ body {
 
     .prayer-card {
         width: 100%;
-        flex-direction: column;
+        flex-direction: row;
+        justify-content: space-between;
         align-items: center;
+        padding: 2vmin 4vmin;
+    }
+
+    .prayer-card-header {
+        order: 2;
+        text-align: center;
+        font-size: calc(clamp(0.8rem, 3.2vw, 1rem) * var(--font-multiplier-headers, 1));
+        min-width: unset;
+        flex: 1;
     }
 
     .prayer-card .prayer-card-content {
-        flex-direction: row;
-        gap: 10vw;
-        padding: 1vh 1vw;
+        display: contents;
     }
 
     .time-container {
-        width: 100%;
-        align-items: center;
-        text-align: center;
+        width: auto;
+    }
+
+    .time-container:first-child {
+        order: 1;
+        align-items: flex-start;
+        text-align: left;
+    }
+
+    .time-container:last-child {
+        order: 3;
+        align-items: flex-end;
+        text-align: right;
+    }
+
+    .time-container:first-child .time-label, .time-container:last-child .time-label {
+        font-size: calc(clamp(0.5rem, 2vw, 0.65rem) * var(--font-multiplier-labels, 1));
+    }
+
+    .time-container:first-child .time-value, .time-container:last-child .time-value {
+        font-size: calc(clamp(1rem, 4vw, 1.4rem) * var(--font-multiplier-time-values, 1));
+        color: var(--text-color);
+        font-weight: 700;
+    }
+
+    .current-prayer .time-container:first-child .time-value, .current-prayer .time-container:last-child .time-value {
+        color: var(--primary-color);
     }
 
     .news-ticker {
-        font-size: clamp(11px, 3vw, 14px);
+        font-size: calc(clamp(9px, 2.4vw, 11px) * var(--font-multiplier-footers, 1));
     }
 }

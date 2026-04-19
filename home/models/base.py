@@ -5,8 +5,8 @@ from wagtail.models import Page
 
 class SiteRootPage(Page):
     template = 'site_root_page.html'
-    subpage_types = ['home.PrayerTimesPage', 'home.SlideshowPage']
-    parent_page_types = ['wagtailcore.Page']
+    subpage_types = ['home.PrayerTimesPage', 'home.GeneralPage']
+    parent_page_types = []
 
     def delete(self, *args, **kwargs):
         raise ValidationError("SiteRootPage cannot be deleted. Please delete its subpages instead.")
@@ -29,7 +29,7 @@ class AbstractPrayerTimesPage(PrayerPageMixin, Page):
     show_athan_popup = models.BooleanField(default=True)
     show_iqama_popup = models.BooleanField(default=True)
     show_jumaa_times = models.BooleanField(default=True)
-    show_ampm = models.BooleanField(default=False)
+    show_ampm = models.BooleanField(default=False, verbose_name="12/24 hr format")
 
     class Meta:
         abstract = True

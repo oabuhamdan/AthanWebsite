@@ -6,6 +6,14 @@
 {% load filters %}
 
 {% block content %}
+    <style>
+        :root {
+            --font-multiplier-labels: {{ page.font_multiplier_labels|default:"1" }};
+            --font-multiplier-headers: {{ page.font_multiplier_headers|default:"1" }};
+            --font-multiplier-time-values: {{ page.font_multiplier_time_values|default:"1" }};
+            --font-multiplier-footers: {{ page.font_multiplier_footers|default:"1" }};
+        }
+    </style>
     {# --- Shared Settings Divs --- #}
     <div id="general-settings"
          data-country="{{ settings.home.MosqueSettings.country }}"

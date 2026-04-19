@@ -55,7 +55,7 @@ body {
 
 .name {
     color: #ffffff;
-    font-size: clamp(1.2rem, 4vmin, 3.5rem);
+    font-size: calc(clamp(1rem, 3.2vmin, 2.8rem) * var(--font-multiplier-headers, 1));
     text-transform: uppercase;
     letter-spacing: 0.1em;
     font-weight: 800;
@@ -74,21 +74,21 @@ body {
 }
 
 .date-time .time {
-    font-size: clamp(1.4rem, 5vmin, 3.5rem);
+    font-size: calc(clamp(1.1rem, 4vmin, 2.8rem) * var(--font-multiplier-headers, 1));
     font-weight: 800;
     color: #ffffff;
     letter-spacing: -0.02em;
 }
 
 .date-time .date {
-    font-size: clamp(0.8rem, 2.5vmin, 1.4rem);
+    font-size: calc(clamp(0.6rem, 2vmin, 1.1rem) * var(--font-multiplier-headers, 1));
     color: rgba(255, 255, 255, 0.85);
     letter-spacing: 0.05em;
     text-transform: uppercase;
 }
 
 .ampm {
-    font-size: clamp(0.5rem, 1.2vw, 0.8rem);
+    font-size: calc(clamp(0.4rem, 1vw, 0.6rem) * var(--font-multiplier-headers, 1));
     color: rgba(255, 255, 255, 0.7);
     margin-left: 0.3ch;
 }
@@ -122,7 +122,7 @@ body {
 .prayer-card-header {
     background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)) !important;
     color: #ffffff;
-    font-size: clamp(1rem, 2vw, 2rem);
+    font-size: calc(clamp(0.8rem, 1.6vw, 1.6rem) * var(--font-multiplier-headers, 1));
     font-weight: 700;
     padding: 1.5vmin 2vmin;
     text-transform: uppercase;
@@ -151,7 +151,7 @@ body {
     color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.12em;
-    font-size: clamp(0.6rem, 1vw, 0.9rem);
+    font-size: calc(clamp(0.5rem, 0.8vw, 0.7rem) * var(--font-multiplier-labels, 1));
     margin-bottom: 0.25vmin;
     line-height: 1.2;
 }
@@ -159,7 +159,7 @@ body {
 .time-value {
     font-weight: 700;
     color: var(--text-color);
-    font-size: clamp(1rem, 2.5vw, 3rem);
+    font-size: calc(clamp(0.8rem, 2vw, 2.4rem) * var(--font-multiplier-time-values, 1));
     letter-spacing: -0.02em;
     margin-bottom: 0.5vmin;
     line-height: 1.1;
@@ -247,7 +247,7 @@ body {
 }
 
 .s2-featured .prayer-card-header {
-    font-size: clamp(1.5rem, 3vw, 3rem) !important;
+    font-size: calc(clamp(1.2rem, 2.4vw, 2.4rem) * var(--font-multiplier-headers, 1)) !important;
     padding: 2.5vmin 2.5vmin 1.5vmin;
 }
 
@@ -266,22 +266,22 @@ body {
 }
 
 .s2-featured .time-container:last-child .time-value {
-    font-size: clamp(2rem, calc(3vh + 5vw), 7rem);
+    font-size: calc(clamp(1.6rem, calc(2.4vh + 4vw), 5.6rem) * var(--font-multiplier-time-values, 1));
     font-weight: 800;
     letter-spacing: -0.03em;
 }
 
 .s2-featured .time-container:last-child .time-label {
-    font-size: clamp(0.8rem, 1.2vw, 1.2rem);
+    font-size: calc(clamp(0.65rem, 1vw, 1rem) * var(--font-multiplier-labels, 1));
 }
 
 .s2-featured .time-container:first-child .time-value {
-    font-size: clamp(1.2rem, calc(1vh + 2vw), 3rem);
+    font-size: calc(clamp(1rem, calc(0.8vh + 1.6vw), 2.4rem) * var(--font-multiplier-time-values, 1));
     opacity: 0.7;
 }
 
 .s2-featured .time-container:first-child .time-label {
-    font-size: clamp(0.6rem, 0.9vw, 0.9rem);
+    font-size: calc(clamp(0.5rem, 0.7vw, 0.7rem) * var(--font-multiplier-labels, 1));
     opacity: 0.6;
 }
 
@@ -298,14 +298,14 @@ body {
 }
 
 .s2-featured-footer .s2-next-label {
-    font-size: clamp(0.65rem, 0.9vw, 0.85rem);
+    font-size: calc(clamp(0.5rem, 0.7vw, 0.7rem) * var(--font-multiplier-labels, 1));
     text-transform: uppercase;
     letter-spacing: 0.12em;
     opacity: 0.85;
 }
 
 .s2-featured-footer .s2-next-time {
-    font-size: clamp(0.9rem, 1.3vw, 1.3rem);
+    font-size: calc(clamp(0.7rem, 1vw, 1rem) * var(--font-multiplier-time-values, 1));
     font-weight: 700;
 }
 
@@ -326,7 +326,7 @@ body {
 }
 
 .s2-others .prayer-card-header {
-    font-size: clamp(0.9rem, 1.5vw, 1.8rem) !important;
+    font-size: calc(clamp(0.7rem, 1.2vw, 1.4rem) * var(--font-multiplier-headers, 1)) !important;
 }
 
 .s2-others .prayer-card-content {
@@ -351,12 +351,12 @@ body {
 }
 
 .s2-others .time-container:first-child .time-label {
-    font-size: clamp(0.5rem, 0.7vw, 0.7rem);
+    font-size: calc(clamp(0.4rem, 0.55vw, 0.55rem) * var(--font-multiplier-labels, 1));
     opacity: 0.6;
 }
 
 .s2-others .time-container:first-child .time-value {
-    font-size: clamp(0.9rem, calc(0.8vh + 1.2vw), 1.8rem);
+    font-size: calc(clamp(0.7rem, calc(0.6vh + 1vw), 1.4rem) * var(--font-multiplier-time-values, 1));
     opacity: 0.7;
 }
 
@@ -366,13 +366,13 @@ body {
 }
 
 .s2-others .time-container:last-child .time-label {
-    font-size: clamp(0.5rem, 0.7vw, 0.7rem);
+    font-size: calc(clamp(0.4rem, 0.55vw, 0.55rem) * var(--font-multiplier-labels, 1));
     color: var(--primary-color);
     font-weight: 700;
 }
 
 .s2-others .time-container:last-child .time-value {
-    font-size: clamp(1.2rem, calc(1vh + 2vw), 3.5rem);
+    font-size: calc(clamp(1rem, calc(0.8vh + 1.6vw), 2.8rem) * var(--font-multiplier-time-values, 1));
     font-weight: 800;
 }
 
@@ -466,14 +466,14 @@ body {
 }
 
 .s2-countdown-display .s2-cd-label {
-    font-size: clamp(0.9rem, 1.2vw, 1.3rem);
+    font-size: calc(clamp(0.7rem, 1vw, 1rem) * var(--font-multiplier-labels, 1));
     text-transform: uppercase;
     letter-spacing: 0.1em;
     opacity: 0.85;
 }
 
 .s2-countdown-display .s2-cd-value {
-    font-size: clamp(1.5rem, calc(1.5vh + 3vw), 4rem);
+    font-size: calc(clamp(1.2rem, calc(1.2vh + 2.4vw), 3.2rem) * var(--font-multiplier-time-values, 1));
     font-weight: 800;
     letter-spacing: -0.02em;
 }
@@ -502,7 +502,7 @@ body {
     .name {
         position: static;
         transform: none;
-        font-size: clamp(1rem, 4vw, 1.5rem);
+        font-size: calc(clamp(0.8rem, 3.2vw, 1.2rem) * var(--font-multiplier-headers, 1));
         max-width: 90%;
     }
 

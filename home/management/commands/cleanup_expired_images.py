@@ -8,12 +8,11 @@ class Command(BaseCommand):
     help = 'Removes expired images from the database and file system'
 
     def handle(self, *args, **kwargs):
-        today = timezone.now().date()
-        expired_images = CustomImage.objects.filter(expiry_date__lte=today)
-        count = expired_images.count()
+        expired_images = [img for img in CustomImage.objects.all() if img.is_expired]
+        count = len(expired_images)
 
         for image in expired_images:
-            self.stdout.write(f"Deleting expired image: {image.title} (expired {image.expiry_date})")
+            self.stdout.write(f"Deleting expired image: {image.title} (expired after {image.expiry_days} days)")
             # Delete the file from storage
             if image.file:
                 image.file.delete(save=False)

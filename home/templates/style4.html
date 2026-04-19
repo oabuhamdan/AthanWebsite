@@ -92,8 +92,8 @@
     </div>
 </div>
 
+{% if page.ticker %}
 <div class="footer">
-    {% if page.ticker %}
     <div id="news-ticker" class="news-ticker">
         <div class="ticker-content">
             {% for news in page.ticker %}
@@ -104,8 +104,8 @@
             {% endfor %}
         </div>
     </div>
-    {% endif %}
 </div>
+{% endif %}
 {% endblock %}
 
 {% block inline_js %}

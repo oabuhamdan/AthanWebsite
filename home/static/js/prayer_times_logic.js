@@ -15,7 +15,8 @@ const TimeUtils = {
 
         return includeAMPM ?
             `${hours12}:${String(minutes).padStart(2, '0')}<span class="ampm">${modifier}</span>` :
-            `${hours12}:${String(minutes).padStart(2, '0')}`;
+            `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+
     },
 
     addMinutesToTime(time24, minutes) {
@@ -34,14 +35,22 @@ const TimeUtils = {
         const seconds = now.getSeconds();
         const modifier = hours >= 12 ? 'PM' : 'AM';
         const hours12 = hours % 12 || 12;
-        const timeString = `${String(hours12).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}<span class="ampm">${modifier}</span>`;
+        const is12Hr = CONFIG['general_settings']['show_ampm'];
+        const displayHours = is12Hr ? hours12 : hours;
+        const ampmStr = is12Hr ? `<span class="ampm">${modifier}</span>` : '';
+        const timeString = `${String(displayHours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}${ampmStr}`;
         document.getElementById('current-time').innerHTML = timeString;
     },
 
     timeToNextAthan() {
         const now = new Date();
+        const useIqama = CONFIG['general_settings']['countdown_display'] === 'iqama';
+        const labelElem = document.getElementById('countdown-label');
+        if (labelElem) {
+            labelElem.textContent = useIqama ? 'Next Iqama' : 'Next Athan';
+        }
         const prayerTimes = CONFIG['prayers'].filter(prayer => prayer.nextPrayer === "True")
-            .map(prayer => TimeUtils.createTimeDate(prayer.athanTime));
+            .map(prayer => TimeUtils.createTimeDate(useIqama ? prayer.iqamaTime : prayer.athanTime));
 
         // Handle next day's Fajr if current time is after Isha
         if (now > prayerTimes[prayerTimes.length - 1]) {
@@ -82,12 +91,18 @@ const ConfigManager = {
         }
         const generalSettings = document.getElementById('general-settings');
         if (generalSettings) {
+            const gs = generalSettings.dataset;
             CONFIG['general_settings'] = {
-                'country': generalSettings.dataset.contry,
-                'city': generalSettings.dataset.city,
-                'iqama_popup': generalSettings.dataset.showIqamaPopup === "True",
-                'athan_popup': generalSettings.dataset.showAthanPopup === "True",
-                'show_ampm': generalSettings.dataset.showAmpm === "True",
+                'country': gs.country,
+                'city': gs.city,
+                'iqama_popup': gs.showIqamahPopup === "True",
+                'athan_popup': gs.showAthanPopup === "True",
+                'show_ampm': gs.showAmpm === "True",
+                'countdown_display': gs.countdownDisplay || 'athan',
+                'method': gs.method || '',
+                'school': gs.school || '0',
+                'latitudeAdjustmentMethod': gs.latitudeAdjustmentMethod || '0',
+                'tune': gs.tune || '',
             };
             const adsSettings = document.getElementById('ads-settings');
             if (adsSettings) {
@@ -104,9 +119,17 @@ const ConfigManager = {
 const PrayerManager = {
     async fetchPrayerTimes() {
 // Read the data attributes
-        const country = CONFIG['general_settings']['country'];
-        const city = CONFIG['general_settings']['city'];
-        const url = `https://api.aladhan.com/v1/timingsByCity/today?city=${encodeURIComponent(city)}&country=${encodeURIComponent(country)}`;
+        const gs = CONFIG['general_settings'];
+        const country = gs['country'];
+        const city = gs['city'];
+        let url = `https://api.aladhan.com/v1/timingsByCity/today?city=${encodeURIComponent(city)}&country=${encodeURIComponent(country)}`;
+
+        // Append advanced API parameters if configured
+        if (gs['method']) url += `&method=${gs['method']}`;
+        if (gs['school'] && gs['school'] !== '0') url += `&school=${gs['school']}`;
+        if (gs['latitudeAdjustmentMethod'] && gs['latitudeAdjustmentMethod'] !== '0') url += `&latitudeAdjustmentMethod=${gs['latitudeAdjustmentMethod']}`;
+        if (gs['tune']) url += `&tune=${encodeURIComponent(gs['tune'])}`;
+
         try {
             const response = await fetch(url);
             const data = await response.json();
@@ -116,6 +139,11 @@ const PrayerManager = {
             this.updateAthanTimes(timings);
             this.updateIqamahTimes(timings);
             this.updateHijriDate(hijriDate);
+
+            // Dispatch event so style-specific JS can react (e.g. styles 3-4 card layout)
+            document.dispatchEvent(new CustomEvent('prayerTimesReady', {
+                detail: { prayerTimes: timings }
+            }));
 
         } catch (error) {
             console.error("Error fetching prayer times:", error);

@@ -56,7 +56,7 @@ body {
 
 .name {
     color: #ffffff;
-    font-size: clamp(1.2rem, 4vmin, 3rem);
+    font-size: calc(clamp(1rem, 3.2vmin, 2.4rem) * var(--font-multiplier-headers, 1));
     text-transform: uppercase;
     letter-spacing: 0.15em;
     font-weight: 700;
@@ -75,7 +75,7 @@ body {
 }
 
 .date-time .time {
-    font-size: clamp(1.8rem, 6vmin, 5rem);
+    font-size: calc(clamp(1.4rem, 4.8vmin, 4rem) * var(--font-multiplier-headers, 1));
     font-weight: 800;
     color: #ffffff;
     letter-spacing: -0.03em;
@@ -83,13 +83,13 @@ body {
 }
 
 .date-time .date {
-    font-size: clamp(0.8rem, 2vmin, 1.3rem);
+    font-size: calc(clamp(0.6rem, 1.6vmin, 1rem) * var(--font-multiplier-headers, 1));
     color: rgba(255, 255, 255, 0.85);
     letter-spacing: 0.05em;
 }
 
 .ampm {
-    font-size: clamp(0.5rem, 1.2vw, 0.8rem);
+    font-size: calc(clamp(0.4rem, 1vw, 0.6rem) * var(--font-multiplier-headers, 1));
     color: rgba(255, 255, 255, 0.7);
     margin-left: 0.3ch;
 }
@@ -118,7 +118,7 @@ body {
 .prayer-card-header {
     background: transparent !important;
     color: var(--text-muted);
-    font-size: clamp(0.8rem, 1.2vw, 1.2rem);
+    font-size: calc(clamp(0.6rem, 1vw, 1rem) * var(--font-multiplier-headers, 1));
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.15em;
@@ -152,7 +152,7 @@ body {
     color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.15em;
-    font-size: clamp(0.6rem, 0.9vw, 0.85rem);
+    font-size: calc(clamp(0.5rem, 0.7vw, 0.7rem) * var(--font-multiplier-labels, 1));
     margin-bottom: 0.25vmin;
     line-height: 1.2;
 }
@@ -160,7 +160,7 @@ body {
 .time-value {
     font-weight: 700;
     color: var(--text-color);
-    font-size: clamp(1.2rem, 3vw, 3rem);
+    font-size: calc(clamp(1rem, 2.4vw, 2.4rem) * var(--font-multiplier-time-values, 1));
     letter-spacing: -0.02em;
     margin-bottom: 0.5vmin;
     line-height: 1.1;
@@ -176,7 +176,7 @@ body {
 .current-prayer .prayer-card-header {
     color: var(--primary-color) !important;
     font-weight: 700;
-    font-size: clamp(1rem, 1.5vw, 1.5rem);
+    font-size: calc(clamp(0.8rem, 1.2vw, 1.2rem) * var(--font-multiplier-headers, 1));
 }
 
 .current-prayer .time-value {
@@ -251,7 +251,7 @@ body {
     grid-column: 2;
     text-align: center;
     padding: 0;
-    font-size: clamp(1rem, 1.5vw, 1.6rem);
+    font-size: calc(clamp(0.8rem, 1.2vw, 1.3rem) * var(--font-multiplier-headers, 1));
     min-width: 10vw;
 }
 
@@ -278,11 +278,11 @@ body {
 }
 
 .prayer-grid .time-label {
-    font-size: clamp(0.6rem, 0.85vw, 0.9rem);
+    font-size: calc(clamp(0.5rem, 0.7vw, 0.7rem) * var(--font-multiplier-labels, 1));
 }
 
 .prayer-grid .time-value {
-    font-size: clamp(1.4rem, calc(1.8vh + 2.5vw), 4rem);
+    font-size: calc(clamp(1.1rem, calc(1.4vh + 2vw), 3.2rem) * var(--font-multiplier-time-values, 1));
 }
 
 .prayer-grid .current-prayer {
@@ -291,7 +291,7 @@ body {
 }
 
 .prayer-grid .current-prayer .time-value {
-    font-size: clamp(1.7rem, calc(2.2vh + 3.2vw), 5rem);
+    font-size: calc(clamp(1.4rem, calc(1.8vh + 2.6vw), 4rem) * var(--font-multiplier-time-values, 1));
 }
 
 .Sunrise {
@@ -322,7 +322,7 @@ body {
     justify-content: center;
     font-weight: 700;
     color: #ffffff;
-    font-size: clamp(0.9rem, calc(0.8vh + 1.2vw), 2rem);
+    font-size: calc(clamp(0.7rem, calc(0.6vh + 1vw), 1.6rem) * var(--font-multiplier-footers, 1));
     background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
     gap: 1vmin;
     letter-spacing: 0.03em;
@@ -342,7 +342,7 @@ body {
     flex-wrap: wrap;
     gap: 2vmin;
     justify-content: space-evenly;
-    font-size: clamp(0.8rem, calc(0.7vh + 1vw), 1.5rem);
+    font-size: calc(clamp(0.65rem, calc(0.5vh + 0.8vw), 1.2rem) * var(--font-multiplier-time-values, 1));
     font-weight: 600;
 }
 
@@ -370,7 +370,7 @@ body {
     .name {
         position: static;
         transform: none;
-        font-size: clamp(1rem, 4vw, 1.5rem);
+        font-size: calc(clamp(0.8rem, 3.2vw, 1.2rem) * var(--font-multiplier-headers, 1));
         max-width: 90%;
     }
 
@@ -381,12 +381,12 @@ body {
     .container {
         overflow-y: visible;
         height: auto;
-        padding: 2vw 4vw;
+        padding: 0 4vw;
     }
 
     .prayer-grid {
-        gap: 2vw;
-        padding: 2vw;
+        gap: 1vw;
+        padding: 1vw;
     }
 
     .prayer-grid .prayer-card {
@@ -415,11 +415,17 @@ body {
         min-height: 10vh;
         flex-direction: column;
         padding: 1.5vh 2vw;
-        gap: 1vh;
+        gap: 1.5vh;
     }
 
     .footer-card {
         width: 100%;
         justify-content: center;
+        font-size: calc(clamp(1rem, 4vw, 2rem) * var(--font-multiplier-footers, 1));
+        padding: 2vmin;
+    }
+
+    .footer-card.jumaa {
+        font-size: calc(clamp(0.8rem, 3.2vw, 1.6rem) * var(--font-multiplier-footers, 1));
     }
 }

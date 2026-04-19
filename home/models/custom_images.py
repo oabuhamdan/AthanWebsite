@@ -1,10 +1,45 @@
+import datetime
+
 from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models
+from django.utils import timezone
 from wagtail.images.models import AbstractImage, AbstractRendition, Image
 
 
 class CustomImage(AbstractImage):
-    admin_form_fields = Image.admin_form_fields
+    expiry_days = models.IntegerField(
+        default=30,
+        validators=[MinValueValidator(1), MaxValueValidator(180)],
+        help_text="Number of days after upload this image should remain visible (1-180)."
+    )
+
+    admin_form_fields = ('file', 'expiry_days')
+
+    @property
+    def is_expired(self):
+        if self.created_at and self.expiry_days:
+            expiry_date = self.created_at.date() + datetime.timedelta(days=self.expiry_days)
+            return timezone.now().date() > expiry_date
+        return False
+
+    def full_clean(self, *args, **kwargs):
+        if not self.title and self.file:
+            import os
+            self.title = os.path.basename(self.file.name)
+        if not self.title:
+            self.title = "Uploaded Image"
+        super().full_clean(*args, **kwargs)
+
+    def save(self, *args, **kwargs):
+        if not self.title and self.file:
+            import os
+            self.title = os.path.basename(self.file.name)
+        if not self.title:
+            self.title = "Uploaded Image"
+        if not self.expiry_days:
+            self.expiry_days = 30
+        super().save(*args, **kwargs)
 
     def clean(self):
         super().clean()

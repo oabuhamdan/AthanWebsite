@@ -81,20 +81,20 @@
         <div id="right-column" class="right-column"></div>
     </div>
 
+    {% if page.ticker %}
     <div class="footer">
-        {% if page.ticker %}
-            <div id="news-ticker" class="news-ticker">
-                <div class="ticker-content">
-                    {% for news in page.ticker %}
-                        <div class="news-item">{{ news }}</div>
-                        {% if not forloop.last %}
-                            <div class="news-separator">•</div>
-                        {% endif %}
-                    {% endfor %}
-                </div>
+        <div id="news-ticker" class="news-ticker">
+            <div class="ticker-content">
+                {% for news in page.ticker %}
+                    <div class="news-item">{{ news }}</div>
+                    {% if not forloop.last %}
+                        <div class="news-separator">•</div>
+                    {% endif %}
+                {% endfor %}
             </div>
-        {% endif %}
+        </div>
     </div>
+    {% endif %}
 {% endblock %}
 
 {% block inline_js %}

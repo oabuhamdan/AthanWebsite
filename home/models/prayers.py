@@ -37,5 +37,3 @@ class PrayerSettingsPrayerTimesPage(PrayerSettings, Orderable):
     page = ParentalKey("home.PrayerTimesPage", on_delete=models.CASCADE, related_name='prayers')
 
 
-class PrayerSettingsAdsPage(PrayerSettings, Orderable):
-    page = ParentalKey("home.SlideshowPage", on_delete=models.CASCADE, related_name='prayers')

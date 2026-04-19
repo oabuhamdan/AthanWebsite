@@ -98,8 +98,8 @@ class GalleryBlock(blocks.StructBlock):
 
 class GeneralPage(Page):
     template = 'home_page.html'
-    parent_page_types = ['home.SiteRootPage']
-    subpage_types = []
+    parent_page_types = ['home.SiteRootPage', 'home.GeneralPage']
+    subpage_types = ['home.PrayerTimesPage', 'home.GeneralPage']
 
     body = StreamField([
         ('rich_text', blocks.RichTextBlock(icon='pilcrow', label='Rich Text')),
