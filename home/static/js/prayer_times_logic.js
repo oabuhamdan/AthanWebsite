@@ -40,11 +40,11 @@ const TimeUtils = {
 
     timeToNextAthan() {
         const now = new Date();
-        const prayerTimes = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]
-            .map(prayer => TimeUtils.createTimeDate(PrayerManager.prayerTimes[prayer]));
+        const prayerTimes = CONFIG['prayers'].filter(prayer => prayer.nextPrayer === "True")
+            .map(prayer => TimeUtils.createTimeDate(prayer.athanTime));
 
         // Handle next day's Fajr if current time is after Isha
-        if (now > prayerTimes[4]) {
+        if (now > prayerTimes[prayerTimes.length - 1]) {
             const nextDayFajr = new Date(prayerTimes[0]);
             nextDayFajr.setDate(nextDayFajr.getDate() + 1);
             prayerTimes.push(nextDayFajr);
@@ -83,17 +83,17 @@ const ConfigManager = {
         const generalSettings = document.getElementById('general-settings');
         if (generalSettings) {
             CONFIG['general_settings'] = {
-                'country': generalSettings.dataset.contry || "USA",
-                'city': generalSettings.dataset.city || "Arlington",
-                'iqama_popup': generalSettings.dataset.showIqamaPopup === "True" || true,
-                'athan_popup': generalSettings.dataset.showAthanPopup === "True" || true,
-                'show_ampm': generalSettings.dataset.showAmpm === "True" || false,
+                'country': generalSettings.dataset.contry,
+                'city': generalSettings.dataset.city,
+                'iqama_popup': generalSettings.dataset.showIqamaPopup === "True",
+                'athan_popup': generalSettings.dataset.showAthanPopup === "True",
+                'show_ampm': generalSettings.dataset.showAmpm === "True",
             };
             const adsSettings = document.getElementById('ads-settings');
             if (adsSettings) {
                 CONFIG['ads_settings'] = {
-                    'ticker_speed': parseInt(adsSettings.dataset.tickerSpeed, 10) || 30,
-                    'slideshow_speed': parseInt(adsSettings.dataset.slideshowSpeed, 10) || 30,
+                    'ticker_speed': parseInt(adsSettings.dataset.tickerSpeed, 10),
+                    'slideshow_speed': parseInt(adsSettings.dataset.slideshowSpeed, 10),
                 };
             }
         }
@@ -102,8 +102,6 @@ const ConfigManager = {
 
 // Prayer Manager
 const PrayerManager = {
-    prayerTimes: {},
-
     async fetchPrayerTimes() {
 // Read the data attributes
         const country = CONFIG['general_settings']['country'];
@@ -115,7 +113,6 @@ const PrayerManager = {
             const timings = data.data.timings;
             const hijriDate = data.data.date.hijri;
 
-            this.prayerTimes = timings; // Store the original 24-hour times
             this.updateAthanTimes(timings);
             this.updateIqamahTimes(timings);
             this.updateHijriDate(hijriDate);
@@ -134,6 +131,7 @@ const PrayerManager = {
     updateAthanTimes(timings) {
         CONFIG["prayers"].forEach((prayer) => {
             const name = prayer.name;
+            prayer.athanTime = timings[name];
             document.getElementById(`${name}-athan`).innerHTML =
                 TimeUtils.convertTo12HourFormat(timings[name], CONFIG['general_settings']['show_ampm']);
         });
@@ -142,87 +140,54 @@ const PrayerManager = {
     updateIqamahTimes(timings) {
         const isOnlyDigits = str => /^\d+$/.test(str);
         CONFIG["prayers"].forEach((prayer) => {
-            const athanTime = timings[prayer.name]
             let iqamaTime = prayer.iqamaTime;
-
             if (isOnlyDigits(iqamaTime)) {
-                iqamaTime = TimeUtils.addMinutesToTime(athanTime, iqamaTime);
+                iqamaTime = TimeUtils.addMinutesToTime(timings[prayer.name], iqamaTime);
             }
+            prayer.iqamaTime = iqamaTime;
             document.getElementById(`${prayer.name}-iqama`).innerHTML =
                 TimeUtils.convertTo12HourFormat(iqamaTime, CONFIG['general_settings']['show_ampm']);
-
-            NotificationManager.schedulePrayerNotifications(prayer.name, athanTime, iqamaTime);
         });
     },
 };
 
 // Notification Manager
 const NotificationManager = {
-    schedulePrayerNotifications(prayerName, athanTime, iqamahTime) {
+    schedulePrayersNotifications() {
         const now = new Date();
-        const athanDate = TimeUtils.createTimeDate(athanTime);
-        const iqamahDate = TimeUtils.createTimeDate(iqamahTime);
-        const tile = document.getElementById(`${prayerName}`);
-
-        // Clear existing highlight
-        tile.classList.remove('current-prayer');
-
-        if (now >= athanDate && now < iqamahDate) {
-            this.handleCurrentPrayer(tile, prayerName, iqamahDate);
-        } else if (now < athanDate) {
-            this.handleUpcomingPrayer(tile, prayerName, athanDate, iqamahDate);
-            // Schedule Athan notification at athan time
+        if (now.getDay() === 5) { // Filter out Dhuhr if it's Jumaa; Athan and Iqama are manual
+            CONFIG['prayers'] = CONFIG['prayers'].filter(prayer => prayer.name !== "Dhuhr");
+        }
+        for (const prayer of CONFIG['prayers']) {
+            const athanDate = TimeUtils.createTimeDate(prayer.athanTime);
+            const iqamahDate = TimeUtils.createTimeDate(prayer.iqamaTime);
+            const tile = document.getElementById(prayer.name);
             const timeUntilAthan = athanDate - now;
-            if (CONFIG['general_settings']['athan_popup'] && timeUntilAthan > 0) {
+            const timeUntilIqamah = iqamahDate - now;
+
+            if (timeUntilAthan > 0) {
                 setTimeout(() => {
-                    this.showAthanNotification(prayerName);
+                    tile.classList.add('current-prayer');
+                    if (prayer.playAthan === "True") {
+                        this.showAthanNotification(prayer.name);
+                    }
                 }, timeUntilAthan);
             }
-        }
-    },
 
-    handleCurrentPrayer(tile, prayerName, iqamahDate) {
-        const now = new Date();
-        tile.classList.add('current-prayer');
-
-        const timeUntilIqamah = iqamahDate - now;
-
-        if (timeUntilIqamah > 0) {
-            setTimeout(() => {
-                tile.classList.remove('current-prayer');
-            }, timeUntilIqamah);
-
-            const timeUntilNotification = timeUntilIqamah - (30 * 1000);
-            if (CONFIG['general_settings']['iqama_popup'] && timeUntilNotification > 0) {
+            if (timeUntilIqamah > 0) {
                 setTimeout(() => {
-                    this.showIqamahNotification(prayerName);
-                }, timeUntilNotification);
+                    tile.classList.remove('current-prayer');
+                }, timeUntilIqamah);
+
+                const timeUntilNotification = timeUntilIqamah - (30 * 1000);
+
+                if (prayer.playIqama === "True" && timeUntilNotification > 0) {
+                    setTimeout(() => {
+                        this.showIqamahNotification(prayer.name);
+                    }, timeUntilNotification);
+                }
             }
-        }
-    },
 
-    handleUpcomingPrayer(tile, prayerName, athanDate, iqamahDate) {
-        const now = new Date();
-        const timeUntilAthan = athanDate - now;
-        const timeUntilIqamah = iqamahDate - now;
-
-        if (timeUntilAthan > 0) {
-            setTimeout(() => {
-                tile.classList.add('current-prayer');
-            }, timeUntilAthan);
-        }
-
-        if (timeUntilIqamah > 0) {
-            setTimeout(() => {
-                tile.classList.remove('current-prayer');
-            }, timeUntilIqamah);
-
-            const timeUntilNotification = timeUntilIqamah - (30 * 1000);
-            if (timeUntilNotification > 0) {
-                setTimeout(() => {
-                    this.showIqamahNotification(prayerName);
-                }, timeUntilNotification);
-            }
         }
     },
 
@@ -262,21 +227,20 @@ const NotificationManager = {
 
 // Scheduler Management
 const ScheduleManager = {
-    schedulePrayerTimesFetch() {
-        const scheduleNextFetch = () => {
-            const now = new Date();
-            const nextFetch = new Date(now);
-            nextFetch.setHours(3, 0, 0, 0);
+    scheduleReloadAt3AM() {
+        const now = new Date();
+        const nextReload = new Date();
 
-            if (now > nextFetch) nextFetch.setDate(nextFetch.getDate() + 1);
-
-            setTimeout(() => {
-                PrayerManager.fetchPrayerTimes();
-                scheduleNextFetch();
-            }, nextFetch - now);
-        };
-
-        scheduleNextFetch();
+        nextReload.setHours(3, 0, 0, 0); // Set to 3:00:00 AM today
+        if (now >= nextReload) {
+            // If it's already past 3 AM today, schedule for tomorrow
+            nextReload.setDate(nextReload.getDate() + 1);
+        }
+        const timeUntilReload = nextReload - now;
+        console.log(`Page will reload in ${timeUntilReload / 1000 / 60} minutes.`);
+        setTimeout(() => {
+            location.reload(); // Reloads the page
+        }, timeUntilReload);
     }
 };
 
@@ -325,17 +289,15 @@ const UIManager = {
 async function initialize() {
     ConfigManager.loadConfig();
     await PrayerManager.fetchPrayerTimes();
+    NotificationManager.schedulePrayersNotifications();
     TimeUtils.updateCurrentTime();
-    ScheduleManager.schedulePrayerTimesFetch();
     UIManager.initializeSlideshow();
     UIManager.initializeNewsTicker();
     setInterval(TimeUtils.updateCurrentTime, 1000);
     if (document.getElementById("to-next-athan") !== null) {
         setInterval(TimeUtils.timeToNextAthan, 1000);
     }
-    setTimeout(() => {
-        location.reload();
-    }, 21600000); //43200000 (12 hours in milliseconds) - currently set to 6 hours
+    ScheduleManager.scheduleReloadAt3AM()
 }
 
 initialize();
