@@ -19,11 +19,11 @@ RUN apt-get update --yes --quiet && apt-get install --yes --quiet --no-install-r
     libwebp-dev \
  && rm -rf /var/lib/apt/lists/*
 
-# Install Gunicorn and Python requirements
-RUN pip install "gunicorn==20.0.4"
 
 COPY requirements.txt /
-RUN pip install -r /requirements.txt
+
+RUN pip install --upgrade pip setuptools wheel \
+ && pip install gunicorn -r /requirements.txt
 
 WORKDIR /app
 
