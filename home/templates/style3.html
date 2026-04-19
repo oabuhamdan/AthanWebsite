@@ -52,6 +52,19 @@
                     </div>
                 </div>
             {% endfor %}
+            {% if page.show_jumaa_times and settings.home.JumaaSettings.jumaa_times.exists %}
+                <div class="prayer-card jumaa-card" id="Jumaa-Card">
+                    <div class="prayer-card-header">Jumu'ah</div>
+                    <div class="prayer-card-content">
+                        {% for jumaa in settings.home.JumaaSettings.jumaa_times.all %}
+                            <div class="time-container">
+                                <div class="time-label">{{ jumaa.label }}</div>
+                                <div id="Jumaa-{{ jumaa.id }}-iqama" class="time-value">{{ jumaa.time|date:"h:i" }}</div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
         </div>
 
         {# The 3x3 grid layout #}
@@ -62,24 +75,7 @@
             {# R1&R2, C2&C3: Other prayers 2x2 #}
             <div class="s2-others" id="s2-others"></div>
 
-            {# R3, C1: Sunrise & Jumu'ah #}
-            <div class="s2-info" id="s2-info">
-                <div class="s2-sunrise-row">
-                    <span class="s2-sunrise-label">Sunrise</span>
-                    <span class="s2-sunrise-time" id="s2-sunrise-time"></span>
-                </div>
-                {% if page.show_jumaa_times and settings.home.JumaaSettings.jumaa_times.exists %}
-                    <div class="s2-jumaa-section">
-                        <div class="s2-jumaa-title">Jumu'ah</div>
-                        {% for jumaa in settings.home.JumaaSettings.jumaa_times.all %}
-                            <div class="s2-jumaa-row">
-                                <span>{{ jumaa.label }}</span>
-                                <span>{{ jumaa.time|date:"h:i A" }}</span>
-                            </div>
-                        {% endfor %}
-                    </div>
-                {% endif %}
-            </div>
+
 
             {# R3, C2&C3: Countdown area #}
             <div class="s2-bottom-panel" id="s2-bottom-panel">
@@ -139,30 +135,30 @@
                 MAIN_PRAYERS.forEach(name => {
                     if (cardRefs[name]) hiddenGrid.appendChild(cardRefs[name]);
                 });
+                
+                const sunriseCard = document.getElementById('Sunrise');
+                if (sunriseCard) hiddenGrid.appendChild(sunriseCard);
+                
+                const jumaaCards = hiddenGrid.querySelectorAll('.jumaa-card');
+                jumaaCards.forEach(card => hiddenGrid.appendChild(card));
 
                 for (const name of MAIN_PRAYERS) {
                     const card = cardRefs[name];
                     if (!card) continue;
 
                     if (name === nextPrayer) {
-                        let footerBar = card.querySelector('.s2-featured-footer');
-                        if (!footerBar) {
-                            footerBar = document.createElement('div');
-                            footerBar.className = 's2-featured-footer';
-                            footerBar.innerHTML = `
-                                <span class="s2-next-label">Upcoming</span>
-                                <span class="s2-next-time" id="s2-next-prayer-countdown"></span>
-                            `;
-                            card.appendChild(footerBar);
-                        }
                         featured.appendChild(card);
                     } else {
-                        const footerBar = card.querySelector('.s2-featured-footer');
-                        if (footerBar) footerBar.remove();
                         others.appendChild(card);
                     }
                 }
-
+                
+                if (sunriseCard && sunriseCard.dataset.show !== 'False') {
+                    others.appendChild(sunriseCard);
+                }
+                
+                jumaaCards.forEach(card => others.appendChild(card));
+                
                 updateSunriseDisplay();
             }
 

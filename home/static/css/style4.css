@@ -216,7 +216,7 @@ body {
 .s2-grid {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
-    grid-template-rows: 1fr 1fr 1fr;
+    grid-template-rows: auto 1fr 1fr;
     gap: 1.5vmin;
     height: 100%;
     width: 100%;
@@ -312,15 +312,23 @@ body {
     gap: 1.5vmin;
 }
 
+.s2-others .s2-featured-footer {
+    display: none;
+}
+
 .s2-others .prayer-card {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     justify-content: space-between;
 }
 
 .s2-others .prayer-card-header {
     font-size: calc(clamp(0.65rem, 1vw, 1.2rem) * var(--font-multiplier-headers, 1)) !important;
     padding: 1vmin 1.5vmin;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 45%;
 }
 
 .s2-others .prayer-card-content {
@@ -329,15 +337,19 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 1vmin;
-    gap: 0.5vmin;
+    padding: 0.5vmin;
+    gap: 0.2vmin;
+    width: 70%;
 }
 
 .s2-others .time-container {
     display: flex;
-    flex-direction: column;
-    text-align: center;
-    gap: 0.2vmin;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0 1vmin;
+    gap: 1vmin;
 }
 
 .s2-others .time-label {
@@ -364,6 +376,7 @@ body {
     border: 1px solid var(--card-border);
     overflow: hidden;
 }
+
 
 .s2-sunrise-row {
     display: flex;
@@ -406,16 +419,11 @@ body {
     padding: 0.3vmin 0;
 }
 
-.s2-jumaa-row span:first-child {
-    font-size: clamp(0.65rem, 0.9vw, 0.85rem);
+.s2-jumaa-row span {
+    font-size: clamp(0.95rem, 1.4vw, 1.5rem);
     color: var(--text-muted);
 }
 
-.s2-jumaa-row span:last-child {
-    font-size: clamp(0.85rem, 1.1vw, 1.2rem);
-    font-weight: 700;
-    color: var(--text-color);
-}
 
 /* Slideshow — R2-R3, C2-C3 (expanded) */
 .s2-bottom-panel {

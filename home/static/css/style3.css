@@ -89,7 +89,6 @@ body {
 
 .ampm {
     font-size: calc(clamp(0.4rem, 1vw, 0.6rem) * var(--font-multiplier-headers, 1));
-    color: rgba(255, 255, 255, 0.7);
     margin-left: 0.3ch;
 }
 
@@ -311,12 +310,16 @@ body {
 
 /* Others — R1-R2, C2-C3 */
 .s2-others {
-    grid-row: 1 / 3;
+    grid-row: 1 / 4;
     grid-column: 2 / 4;
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 1fr 1fr;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(3, 1fr);
     gap: 1.5vmin;
+}
+
+.s2-others .s2-featured-footer {
+    display: none;
 }
 
 .s2-others .prayer-card {
@@ -326,7 +329,7 @@ body {
 }
 
 .s2-others .prayer-card-header {
-    font-size: calc(clamp(0.7rem, 1.2vw, 1.4rem) * var(--font-multiplier-headers, 1)) !important;
+    font-size: calc(clamp(1.2rem, 1.8vw, 2rem) * var(--font-multiplier-headers, 1)) !important;
 }
 
 .s2-others .prayer-card-content {
@@ -351,12 +354,12 @@ body {
 }
 
 .s2-others .time-container:first-child .time-label {
-    font-size: calc(clamp(0.4rem, 0.55vw, 0.55rem) * var(--font-multiplier-labels, 1));
+    font-size: calc(clamp(0.6rem, 0.9vw, 1rem) * var(--font-multiplier-labels, 1));
     opacity: 0.6;
 }
 
 .s2-others .time-container:first-child .time-value {
-    font-size: calc(clamp(0.7rem, calc(0.6vh + 1vw), 1.4rem) * var(--font-multiplier-time-values, 1));
+    font-size: calc(clamp(1.2rem, calc(1.2vh + 1.2vw), 2.2rem) * var(--font-multiplier-time-values, 1));
     opacity: 0.7;
 }
 
@@ -366,14 +369,28 @@ body {
 }
 
 .s2-others .time-container:last-child .time-label {
-    font-size: calc(clamp(0.4rem, 0.55vw, 0.55rem) * var(--font-multiplier-labels, 1));
+    font-size: calc(clamp(0.6rem, 0.9vw, 1rem) * var(--font-multiplier-labels, 1));
     color: var(--primary-color);
     font-weight: 700;
 }
 
 .s2-others .time-container:last-child .time-value {
-    font-size: calc(clamp(1rem, calc(0.8vh + 1.6vw), 2.8rem) * var(--font-multiplier-time-values, 1));
-    font-weight: 800;
+    font-size: calc(clamp(1.8rem, calc(2.2vh + 1.5vw), 3.2rem) * var(--font-multiplier-time-values, 1));
+    font-weight: 700;
+}
+
+.s2-others .jumaa-card .time-container .time-value {
+    font-size: calc(clamp(1.8rem, calc(2.2vh + 1.5vw), 3.2rem) * var(--font-multiplier-time-values, 1));
+    color: var(--primary-color);
+    opacity: 1;
+    font-weight: 700;
+}
+
+.s2-others .jumaa-card .time-container .time-label {
+    font-size: calc(clamp(0.6rem, 0.9vw, 1rem) * var(--font-multiplier-labels, 1));
+    color: var(--text-muted);
+    opacity: 1;
+    font-weight: 700;
 }
 
 /* Info — R3, C1 */
@@ -432,21 +449,16 @@ body {
     padding: 0.3vmin 0;
 }
 
-.s2-jumaa-row span:first-child {
-    font-size: clamp(0.65rem, 0.9vw, 0.85rem);
+.s2-jumaa-row span {
+    font-size: clamp(0.95rem, 1.4vw, 1.5rem);
     color: var(--text-muted);
 }
 
-.s2-jumaa-row span:last-child {
-    font-size: clamp(0.85rem, 1.1vw, 1.2rem);
-    font-weight: 700;
-    color: var(--text-color);
-}
 
-/* Countdown — R3, C2-C3 */
+/* Countdown — R3, C1 */
 .s2-bottom-panel {
     grid-row: 3 / 4;
-    grid-column: 2 / 4;
+    grid-column: 1 / 2;
     background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
     border-radius: var(--radius);
     padding: 2vmin;

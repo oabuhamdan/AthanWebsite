@@ -52,6 +52,10 @@
                     <div id="{{ prayer.name }}-iqama" class="time-value"></div>
                 </div>
             </div>
+            <div class="s2-featured-footer">
+                <span class="s2-next-label countdown-label-featured">Athan in:</span>
+                <span class="s2-next-time to-next-athan-featured"></span>
+            </div>
         </div>
         {% endfor %}
     </div>
@@ -159,20 +163,8 @@
                 if (!card) continue;
 
                 if (name === nextPrayer) {
-                    let footerBar = card.querySelector('.s2-featured-footer');
-                    if (!footerBar) {
-                        footerBar = document.createElement('div');
-                        footerBar.className = 's2-featured-footer';
-                        footerBar.innerHTML = `
-                                <span class="s2-next-label">Upcoming</span>
-                                <span class="s2-next-time" id="s2-next-prayer-countdown"></span>
-                            `;
-                        card.appendChild(footerBar);
-                    }
                     featured.appendChild(card);
                 } else {
-                    const footerBar = card.querySelector('.s2-featured-footer');
-                    if (footerBar) footerBar.remove();
                     others.appendChild(card);
                 }
             }

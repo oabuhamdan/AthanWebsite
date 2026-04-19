@@ -49,6 +49,10 @@ const TimeUtils = {
         if (labelElem) {
             labelElem.textContent = useIqama ? 'Next Iqama' : 'Next Athan';
         }
+        const featuredLabelElems = document.querySelectorAll('.countdown-label-featured');
+        featuredLabelElems.forEach(elem => {
+            elem.textContent = useIqama ? 'Iqama in:' : 'Athan in:';
+        });
         const prayerTimes = CONFIG['prayers'].filter(prayer => prayer.nextPrayer === "True")
             .map(prayer => TimeUtils.createTimeDate(useIqama ? prayer.iqamaTime : prayer.athanTime));
 
@@ -66,8 +70,11 @@ const TimeUtils = {
             const hours = Math.floor(diff / (1000 * 60 * 60));
             const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
             const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-            document.getElementById("to-next-athan").textContent =
-                `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            const timeStr = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            const mainTimer = document.getElementById("to-next-athan");
+            if (mainTimer) mainTimer.textContent = timeStr;
+            const featuredTimers = document.querySelectorAll(".to-next-athan-featured");
+            featuredTimers.forEach(timer => timer.textContent = timeStr);
         }
     },
 
@@ -322,7 +329,7 @@ async function initialize() {
     UIManager.initializeSlideshow();
     UIManager.initializeNewsTicker();
     setInterval(TimeUtils.updateCurrentTime, 1000);
-    if (document.getElementById("to-next-athan") !== null) {
+    if (document.getElementById("to-next-athan") !== null || document.querySelector(".to-next-athan-featured") !== null) {
         setInterval(TimeUtils.timeToNextAthan, 1000);
     }
     ScheduleManager.scheduleReloadAt3AM()
