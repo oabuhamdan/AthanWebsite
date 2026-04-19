@@ -1,0 +1,14 @@
+{% load wagtailimages_tags %}
+
+<div class="hp-gallery">
+    {% if self.heading %}
+        <h3 class="hp-gallery-heading">{{ self.heading }}</h3>
+    {% endif %}
+    <div class="hp-gallery-grid">
+        {% for image in self.images %}
+            <div class="hp-gallery-item">
+                {% image image fill-400x300 class="hp-gallery-img" %}
+            </div>
+        {% endfor %}
+    </div>
+</div>

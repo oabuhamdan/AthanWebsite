@@ -1,0 +1,195 @@
+{% extends "prayer_base.html" %}
+{% load wagtailadmin_tags %}
+{% load wagtailcore_tags %}
+{% load wagtailimages_tags %}
+{% load filters %}
+{% load static %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/style3.css' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        :root {
+            --primary-color: {{ settings.home.MosqueSettings.main_color }};
+            --secondary-color: {{ settings.home.MosqueSettings.secondary_color }};
+        }
+    </style>
+{% endblock extra_css %}
+
+{% block page_content %}
+    <div class="header">
+        {% if settings.home.MosqueSettings.logo %}
+            {% image settings.home.MosqueSettings.logo original class="logo" alt="Mosque Logo" %}
+        {% else %}
+            <img src="https://dummyimage.com/400x400/ffffff/000000&text=PLEASE+ADD+LOGO" class="logo"
+                 alt="Default Mosque Logo">
+        {% endif %}
+        <div class="name">{{ settings.home.MosqueSettings.mosque_name }}</div>
+        <div class="date-time">
+            <div id="current-time" class="time"></div>
+            <div class="date" id="hijri-date"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        {# Hidden container — JS reads prayer cards from here and distributes them #}
+        <div id="prayer-grid" class="s2-hidden-cards">
+            {% for prayer in page.prayers.all %}
+                <div class="prayer-card {{ prayer.name }} show-{{ prayer.show }}" id="{{ prayer.name }}"
+                     data-name="{{ prayer.name }}" data-iqama-time="{{ prayer.name|iqama_time }}"
+                     data-show="{{ prayer.show }}" data-play-athan="{{ prayer.play_athan }}"
+                     data-play-iqama="{{ prayer.play_iqama }}" data-next-prayer="{{ prayer.next_prayer }}">
+                    <div class="prayer-card-header">{{ prayer.label }}</div>
+                    <div class="prayer-card-content">
+                        <div class="time-container">
+                            <div class="time-label">{{ prayer.athan_label }}</div>
+                            <div id="{{ prayer.name }}-athan" class="time-value"></div>
+                        </div>
+                        <div class="time-container">
+                            <div class="time-label">{{ prayer.iqama_label }}</div>
+                            <div id="{{ prayer.name }}-iqama" class="time-value"></div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        {# The 3x3 grid layout #}
+        <div class="s2-grid">
+            {# R1&R2, C1: Featured current prayer #}
+            <div class="s2-featured" id="s2-featured"></div>
+
+            {# R1&R2, C2&C3: Other prayers 2x2 #}
+            <div class="s2-others" id="s2-others"></div>
+
+            {# R3, C1: Sunrise & Jumu'ah #}
+            <div class="s2-info" id="s2-info">
+                <div class="s2-sunrise-row">
+                    <span class="s2-sunrise-label">Sunrise</span>
+                    <span class="s2-sunrise-time" id="s2-sunrise-time"></span>
+                </div>
+                {% if page.show_jumaa_times and settings.home.JumaaSettings.jumaa_times.exists %}
+                    <div class="s2-jumaa-section">
+                        <div class="s2-jumaa-title">Jumu'ah</div>
+                        {% for jumaa in settings.home.JumaaSettings.jumaa_times.all %}
+                            <div class="s2-jumaa-row">
+                                <span>{{ jumaa.label }}</span>
+                                <span>{{ jumaa.time|date:"h:i A" }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            {# R3, C2&C3: Countdown area #}
+            <div class="s2-bottom-panel" id="s2-bottom-panel">
+                <div class="s2-countdown-display">
+                    <span class="s2-cd-label" id="countdown-label">Next Athan</span>
+                    <span class="s2-cd-value" id="to-next-athan">00:00:00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block inline_js %}
+    <script>
+        (function() {
+            const MAIN_PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+            const featured = document.getElementById('s2-featured');
+            const others = document.getElementById('s2-others');
+            const hiddenGrid = document.getElementById('prayer-grid');
+            let currentFeatured = null;
+            let prayerTimes24h = null;
+
+            // Store card references at init (before any DOM manipulation)
+            const cardRefs = {};
+            MAIN_PRAYERS.forEach(name => {
+                cardRefs[name] = document.getElementById(name);
+            });
+
+            function updateSunriseDisplay() {
+                const sunriseAthan = document.getElementById('Sunrise-athan');
+                const sunriseDisplay = document.getElementById('s2-sunrise-time');
+                if (sunriseAthan && sunriseDisplay) {
+                    sunriseDisplay.innerHTML = sunriseAthan.innerHTML || '--:--';
+                }
+            }
+
+            function findNextPrayer() {
+                if (!prayerTimes24h) return null;
+                const now = new Date();
+                for (const name of MAIN_PRAYERS) {
+                    const timeStr = prayerTimes24h[name];
+                    if (!timeStr || !timeStr.includes(':')) continue;
+                    const [h, m] = timeStr.split(':').map(Number);
+                    const prayerDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m);
+                    if (prayerDate > now) return name;
+                }
+                return MAIN_PRAYERS[0];
+            }
+
+            function layoutCards() {
+                const nextPrayer = findNextPrayer();
+                if (!nextPrayer) return; // prayer times not loaded yet
+                if (nextPrayer === currentFeatured) return;
+                currentFeatured = nextPrayer;
+
+                // Move all cards back to hidden container first (preserves DOM nodes)
+                MAIN_PRAYERS.forEach(name => {
+                    if (cardRefs[name]) hiddenGrid.appendChild(cardRefs[name]);
+                });
+
+                for (const name of MAIN_PRAYERS) {
+                    const card = cardRefs[name];
+                    if (!card) continue;
+
+                    if (name === nextPrayer) {
+                        let footerBar = card.querySelector('.s2-featured-footer');
+                        if (!footerBar) {
+                            footerBar = document.createElement('div');
+                            footerBar.className = 's2-featured-footer';
+                            footerBar.innerHTML = `
+                                <span class="s2-next-label">Upcoming</span>
+                                <span class="s2-next-time" id="s2-next-prayer-countdown"></span>
+                            `;
+                            card.appendChild(footerBar);
+                        }
+                        featured.appendChild(card);
+                    } else {
+                        const footerBar = card.querySelector('.s2-featured-footer');
+                        if (footerBar) footerBar.remove();
+                        others.appendChild(card);
+                    }
+                }
+
+                updateSunriseDisplay();
+            }
+
+            // Listen for prayer times data from prayer_times_logic.js
+            document.addEventListener('prayerTimesReady', function(e) {
+                prayerTimes24h = e.detail.prayerTimes;
+                layoutCards();
+            });
+
+            // Re-layout every 30 seconds to catch prayer transitions
+            setInterval(layoutCards, 30000);
+
+            // Re-layout when current-prayer class changes
+            const observer = new MutationObserver(() => {
+                layoutCards();
+                updateSunriseDisplay();
+            });
+
+            MAIN_PRAYERS.forEach(name => {
+                if (cardRefs[name]) {
+                    observer.observe(cardRefs[name], { attributes: true, attributeFilter: ['class'] });
+                }
+            });
+
+            setInterval(updateSunriseDisplay, 2000);
+        })();
+    </script>
+{% endblock %}
+
+

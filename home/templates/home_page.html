@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags wagtailimages_tags static %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/home_page.css' %}">
+    <style>
+        :root {
+            --hp-primary: {{ settings.home.MosqueSettings.main_color }};
+            --hp-secondary: {{ settings.home.MosqueSettings.secondary_color }};
+            --navbar-bg: {{ settings.home.LayoutSettings.navbar_bg_color }};
+            --navbar-text: {{ settings.home.LayoutSettings.navbar_text_color }};
+            --footer-bg: {{ settings.home.LayoutSettings.footer_bg_color }};
+            --footer-text: {{ settings.home.LayoutSettings.footer_text_color }};
+            --sidebar-bg: {{ settings.home.LayoutSettings.sidebar_bg_color }};
+            --sidebar-text: {{ settings.home.LayoutSettings.sidebar_text_color }};
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    {# --- Navbar --- #}
+    {% if settings.home.LayoutSettings.show_navbar %}
+    <nav class="hp-navbar" id="hp-navbar">
+        <div class="hp-navbar-inner">
+            <div class="hp-navbar-brand">
+                {% if settings.home.MosqueSettings.logo %}
+                    {% image settings.home.MosqueSettings.logo fill-60x60 class="hp-navbar-logo" %}
+                {% endif %}
+                <span class="hp-navbar-title">{{ settings.home.MosqueSettings.mosque_name }}</span>
+            </div>
+            <div class="hp-navbar-links">
+                {% for link in settings.home.LayoutSettings.navbar_links.all %}
+                    <a href="{{ link.get_url }}" class="hp-navbar-link"
+                       {% if link.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>
+                        {{ link.label }}
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    <div class="hp-layout {% if settings.home.LayoutSettings.show_sidebar %}has-sidebar sidebar-{{ settings.home.LayoutSettings.sidebar_position }}{% endif %}">
+        {# --- Sidebar --- #}
+        {% if settings.home.LayoutSettings.show_sidebar %}
+        <aside class="hp-sidebar" id="hp-sidebar">
+            {% for widget in settings.home.LayoutSettings.sidebar_widgets.all %}
+                <div class="hp-sidebar-widget">
+                    {% if widget.title %}
+                        <h3 class="hp-sidebar-widget-title">{{ widget.title }}</h3>
+                    {% endif %}
+                    {% if widget.widget_type == 'text' %}
+                        <p class="hp-sidebar-widget-text">{{ widget.content }}</p>
+                    {% elif widget.widget_type == 'link' %}
+                        <a href="{{ widget.content }}" class="hp-sidebar-widget-link">{{ widget.title }}</a>
+                    {% elif widget.widget_type == 'prayer_times' %}
+                        <div class="hp-sidebar-prayer-times">
+                            <p>Visit the prayer times page for live times.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </aside>
+        {% endif %}
+
+        {# --- Main Content --- #}
+        <main class="hp-main" id="hp-main">
+            {% for block in page.body %}
+                <section class="hp-block hp-block-{{ block.block_type }}">
+                    {% include_block block %}
+                </section>
+            {% endfor %}
+
+            {% if not page.body %}
+                <div class="hp-empty">
+                    <h2>Welcome to {{ settings.home.MosqueSettings.mosque_name }}</h2>
+                    <p>Add content blocks from the admin panel to build your page.</p>
+                </div>
+            {% endif %}
+        </main>
+    </div>
+
+    {# --- Footer --- #}
+    <footer class="hp-footer" id="hp-footer">
+        <div class="hp-footer-inner">
+            {% if settings.home.LayoutSettings.footer_links.all %}
+                <div class="hp-footer-links">
+                    {% for link in settings.home.LayoutSettings.footer_links.all %}
+                        <a href="{{ link.get_url }}" class="hp-footer-link">{{ link.label }}</a>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            {% if settings.home.LayoutSettings.footer_text %}
+                <div class="hp-footer-text">
+                    {{ settings.home.LayoutSettings.footer_text }}
+                </div>
+            {% endif %}
+        </div>
+    </footer>
+{% endblock %}

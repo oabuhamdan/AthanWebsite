@@ -1,0 +1,7 @@
+<div class="hp-cta">
+    <h3 class="hp-cta-heading">{{ self.heading }}</h3>
+    {% if self.description %}
+        <p class="hp-cta-description">{{ self.description }}</p>
+    {% endif %}
+    <a href="{{ self.button_url }}" class="hp-cta-btn">{{ self.button_text }}</a>
+</div>

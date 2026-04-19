@@ -1,0 +1,75 @@
+{% extends "prayer_base.html" %}
+{% load wagtailadmin_tags %}
+{% load wagtailcore_tags %}
+{% load wagtailimages_tags %}
+{% load filters %}
+{% load static %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/style1.css' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        :root {
+            --primary-color: {{ settings.home.MosqueSettings.main_color }};
+            --secondary-color: {{ settings.home.MosqueSettings.secondary_color }};
+        }
+    </style>
+{% endblock extra_css %}
+
+{% block page_content %}
+    <div class="header">
+        {% if settings.home.MosqueSettings.logo %}
+            {% image settings.home.MosqueSettings.logo original class="logo" alt="Mosque Logo" %}
+        {% else %}
+            <img src="https://dummyimage.com/400x400/ffffff/000000&text=PLEASE+ADD+LOGO" class="logo"
+                 alt="Default Mosque Logo">
+        {% endif %}
+        <div class="name">{{ settings.home.MosqueSettings.mosque_name }}</div>
+        <div class="date-time">
+            <div id="current-time" class="time"></div>
+            <div class="date" id="hijri-date"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="prayer-grid" class="prayer-grid">
+            {% for prayer in page.prayers.all %}
+                <div class="prayer-card {{ prayer.name }} show-{{ prayer.show }}" id="{{ prayer.name }}"
+                     data-name="{{ prayer.name }}" data-iqama-time="{{ prayer.name|iqama_time }}"
+                     data-show="{{ prayer.show }}" data-play-athan="{{ prayer.play_athan }}"
+                     data-play-iqama="{{ prayer.play_iqama }}" data-next-prayer="{{ prayer.next_prayer }}">
+                    <div class="prayer-card-header">{{ prayer.label }}</div>
+                    <div class="prayer-card-content">
+                        <div class="icon-placeholder">
+                            <span class="{{ prayer.name }}"></span>
+                        </div>
+                        <div class="time-container">
+                            <div class="time-label">{{ prayer.athan_label }}</div>
+                            <div id="{{ prayer.name }}-athan" class="time-value"></div>
+                        </div>
+                        <div class="time-container">
+                            <div class="time-label">{{ prayer.iqama_label }}</div>
+                            <div id="{{ prayer.name }}-iqama" class="time-value"></div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="footer-card next-prayer">
+            <span id="countdown-label">Next Athan</span>
+            <i class="bi bi-arrow-right" style="padding-right: 10px; padding-left: 10px"></i>
+            <span id="to-next-athan">0:00:00</span>
+        </div>
+
+        {% if settings.home.JumaaSettings.jumaa_times.exists %}
+            <div class="footer-card jumaa">
+                {% for jumaa in settings.home.JumaaSettings.jumaa_times.all %}
+                    <div>{{ jumaa.label }}: {{ jumaa.time|date:"h:i" }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

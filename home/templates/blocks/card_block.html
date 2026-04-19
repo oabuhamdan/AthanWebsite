@@ -1,0 +1,18 @@
+{% load wagtailimages_tags %}
+
+<div class="hp-card">
+    {% if self.image %}
+        <div class="hp-card-image">
+            {% image self.image fill-400x250 class="hp-card-img" %}
+        </div>
+    {% endif %}
+    <div class="hp-card-body">
+        <h4 class="hp-card-title">{{ self.title }}</h4>
+        {% if self.body %}
+            <div class="hp-card-text">{{ self.body }}</div>
+        {% endif %}
+        {% if self.link_url %}
+            <a href="{{ self.link_url }}" class="hp-card-link">Learn more →</a>
+        {% endif %}
+    </div>
+</div>

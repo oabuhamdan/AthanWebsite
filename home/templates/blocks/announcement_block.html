@@ -1,0 +1,11 @@
+<div class="hp-announcement hp-announcement-{{ self.urgency }}">
+    <div class="hp-announcement-header">
+        <h3 class="hp-announcement-title">{{ self.title }}</h3>
+        {% if self.date %}
+            <span class="hp-announcement-date">{{ self.date }}</span>
+        {% endif %}
+    </div>
+    <div class="hp-announcement-body">
+        {{ self.body }}
+    </div>
+</div>

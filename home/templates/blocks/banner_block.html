@@ -1,0 +1,11 @@
+<div class="hp-banner" {% if self.image %}style="background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('{{ self.image.file.url }}');"{% endif %}>
+    <div class="hp-banner-content">
+        <h2 class="hp-banner-heading">{{ self.heading }}</h2>
+        {% if self.subheading %}
+            <p class="hp-banner-subheading">{{ self.subheading }}</p>
+        {% endif %}
+        {% if self.button_text and self.button_url %}
+            <a href="{{ self.button_url }}" class="hp-banner-btn">{{ self.button_text }}</a>
+        {% endif %}
+    </div>
+</div>
