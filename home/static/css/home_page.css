@@ -11,7 +11,7 @@
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     color: #333;
-    background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+    background: linear-gradient(135deg, var(--hp-primary, #f5f7fa) 0%, var(--hp-secondary, #e8ecf1) 100%);
     min-height: 100vh;
 }
 

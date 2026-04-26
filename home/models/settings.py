@@ -61,6 +61,8 @@ class MosqueSettings(BaseSiteSetting):
         default='athan',
         help_text="Choose whether the countdown timer shows time to next Athan or next Iqama."
     )
+    sunrise_label = models.CharField(max_length=100, default='Sunrise', help_text="Label for Sunrise")
+    ishraq_label = models.CharField(max_length=100, default='Ishraq', help_text="Label for Ishraq")
 
     # --- Advanced Athan API Settings ---
     calculation_method = models.IntegerField(
@@ -128,6 +130,10 @@ class MosqueSettings(BaseSiteSetting):
             FieldPanel('main_color'),
             FieldPanel('secondary_color'),
         ], heading="Colors"),
+        FieldRowPanel([
+            FieldPanel('sunrise_label'),
+            FieldPanel('ishraq_label'),
+        ], heading="Labels"),
         FieldPanel('countdown_display', heading="Countdown Timer"),
     ]
 

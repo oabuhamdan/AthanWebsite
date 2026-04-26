@@ -10,14 +10,16 @@ from wagtail.images.models import AbstractImage, AbstractRendition, Image
 class CustomImage(AbstractImage):
     expiry_days = models.IntegerField(
         default=30,
-        validators=[MinValueValidator(1), MaxValueValidator(180)],
-        help_text="Number of days after upload this image should remain visible (1-180)."
+        validators=[MinValueValidator(-1), MaxValueValidator(180)],
+        help_text="Number of days after upload this image should remain visible (1-180). Use -1 for unlimited."
     )
 
     admin_form_fields = ('file', 'expiry_days')
 
     @property
     def is_expired(self):
+        if self.expiry_days == -1:
+            return False
         if self.created_at and self.expiry_days:
             expiry_date = self.created_at.date() + datetime.timedelta(days=self.expiry_days)
             return timezone.now().date() > expiry_date
@@ -37,7 +39,7 @@ class CustomImage(AbstractImage):
             self.title = os.path.basename(self.file.name)
         if not self.title:
             self.title = "Uploaded Image"
-        if not self.expiry_days:
+        if self.expiry_days is None:
             self.expiry_days = 30
         super().save(*args, **kwargs)
 
