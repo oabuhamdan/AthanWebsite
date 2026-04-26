@@ -34,6 +34,6 @@ RUN chown wagtail:wagtail /app
 COPY --chown=wagtail:wagtail . .
 COPY start.sh /app/start.sh
 RUN chown wagtail:wagtail /app/start.sh && chmod +x /app/start.sh
-m
+
 # Final entry point
 CMD ["./start.sh"]
