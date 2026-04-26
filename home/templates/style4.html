@@ -34,10 +34,11 @@
 </div>
 
 <div class="container">
-    <div class="s2-grid">
-        <div class="s2-left-col">
-            <div class="s2-featured" id="s2-featured">
-                <div class="prayer-card">
+    <div class="s4-grid">
+        <!-- Grid Col 1, Row 1: Featured & Jumaa -->
+        <div class="s4-left-top">
+            <div class="s4-featured" id="s4-featured">
+                <div class="prayer-card featured-card">
                     <div class="prayer-card-header" id="featured-name">--</div>
                     <div class="prayer-card-content">
                         <div class="time-container">
@@ -49,81 +50,85 @@
                             <div id="featured-iqama" class="time-value">--:--</div>
                         </div>
                     </div>
-                    <div class="s2-featured-footer">
-                        <span class="s2-next-label countdown-label-featured">Athan in:</span>
-                        <span class="s2-next-time to-next-athan-featured"></span>
+                    <div class="s4-featured-footer">
+                        <span class="s4-next-label countdown-label-featured">Athan in:</span>
+                        <span class="s4-next-time to-next-athan-featured"></span>
                     </div>
                 </div>
             </div>
 
-            <div class="s2-table-container">
-                <table class="s2-table" id="prayer-table">
-                    <thead>
-                        <tr>
-                            <th>Prayer</th>
-                            <th>Athan</th>
-                            <th>Iqama</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for prayer in page.prayers.all %}
-                        <tr id="{{ prayer.name }}" class="prayer-row show-{{ prayer.show }}"
-                            data-name="{{ prayer.name }}" data-iqama-time="{{ prayer.name|iqama_time }}" data-show="{{ prayer.show }}"
-                            data-play-athan="{{ prayer.play_athan }}" data-play-iqama="{{ prayer.play_iqama }}"
-                            data-next-prayer="{{ prayer.next_prayer }}" data-athan-label="{{ prayer.athan_label }}" data-iqama-label="{{ prayer.iqama_label }}"
-                            {% if prayer.name == 'Sunrise' %}style="display:none;"{% endif %}>
-                            <td class="prayer-name">{{ prayer.label }}</td>
-                            <td id="{{ prayer.name }}-athan" class="athan-time">--:--</td>
-                            <td id="{{ prayer.name }}-iqama" class="iqama-time">--:--</td>
-                        </tr>
+            <div class="prayer-card s4-jumaa-card">
+                <div class="prayer-card-header">Jumu'ah</div>
+                <div class="prayer-card-content s4-info-content">
+                    {% if page.show_jumaa_times and settings.home.JumaaSettings.jumaa_times.exists %}
+                        {% for jumaa in settings.home.JumaaSettings.jumaa_times.all %}
+                        <div class="info-block">
+                            <span class="info-block-label">{{ jumaa.label }}</span>
+                            <span class="info-block-value">{{ jumaa.time|date:"h:i" }}</span>
+                        </div>
                         {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- New Info Card -->
-            <div class="s2-info-card" id="s2-info-card">
-                <div class="info-block">
-                    <span class="info-block-label">{{ settings.home.MosqueSettings.sunrise_label|default:'Sunrise' }}</span>
-                    <span class="info-block-value" id="info-sunrise-time">--:--</span>
+                    {% else %}
+                        <div class="info-block">
+                            <span class="info-block-label">Jumu'ah</span>
+                            <span class="info-block-value">--:--</span>
+                        </div>
+                    {% endif %}
                 </div>
-                {% if page.show_jumaa_times and settings.home.JumaaSettings.jumaa_times.exists %}
-                    {% for jumaa in settings.home.JumaaSettings.jumaa_times.all %}
-                    <div class="info-block">
-                        <span class="info-block-label">{{ jumaa.label }}</span>
-                        <span class="info-block-value">{{ jumaa.time|date:"h:i" }}</span>
+            </div>
+        </div>
+
+        <!-- Grid Col 2, Row 1: Compact Prayer Cards -->
+        <div class="s4-center-top">
+            {% for prayer in page.prayers.all %}
+            <div id="{{ prayer.name }}" class="prayer-card compact-card show-{{ prayer.show }}"
+                data-name="{{ prayer.name }}" data-iqama-time="{{ prayer.name|iqama_time }}" data-show="{{ prayer.show }}"
+                data-play-athan="{{ prayer.play_athan }}" data-play-iqama="{{ prayer.play_iqama }}"
+                data-next-prayer="{{ prayer.next_prayer }}" data-athan-label="{{ prayer.athan_label }}" data-iqama-label="{{ prayer.iqama_label }}">
+                <div class="compact-prayer-name">{{ prayer.label }}</div>
+                <div class="compact-times">
+                    <div class="compact-time-block">
+                        <div class="compact-time-label">Athan</div>
+                        <div id="{{ prayer.name }}-athan" class="compact-time-value">--:--</div>
                     </div>
-                    {% endfor %}
-                {% endif %}
+                    <div class="compact-time-block">
+                        <div class="compact-time-label">Iqama</div>
+                        <div id="{{ prayer.name }}-iqama" class="compact-time-value">--:--</div>
+                    </div>
+                </div>
             </div>
-        </div>
-
-        <div class="s2-right-col s2-bottom-panel" id="s2-bottom-panel">
-            <div id="slide-show" class="slide-show">
-                {% for image in page.slideshow %}
-                {% if not image.value.is_expired %}
-                {% image image.value original class="slideshow-image" %}
-                {% endif %}
-                {% endfor %}
-            </div>
-        </div>
-    </div>
-</div>
-
-{% if page.ticker %}
-<div class="footer">
-    <div id="news-ticker" class="news-ticker">
-        <div class="ticker-content">
-            {% for news in page.ticker %}
-            <div class="news-item">{{ news }}</div>
-            {% if not forloop.last %}
-            <div class="news-separator">•</div>
-            {% endif %}
             {% endfor %}
         </div>
+
+        <!-- Grid Col 1-2, Row 2: Ticker -->
+        {% if page.ticker %}
+        <div class="prayer-card s4-ticker-card">
+            <div class="prayer-card-content ticker-content-container">
+                <div id="news-ticker-slideshow" class="news-ticker-slideshow">
+                    {% for news in page.ticker %}
+                    <div class="ticker-slide {% if forloop.first %}active{% endif %}">
+                        {{ news }}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Grid Col 3, Row 1-2: Slideshow -->
+        <div class="s4-right-full">
+            <div class="prayer-card s4-slideshow-card">
+                <div id="slide-show" class="slide-show">
+                    {% for image in page.slideshow %}
+                    {% if not image.value.is_expired %}
+                    {% image image.value original class="slideshow-image" %}
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
     </div>
 </div>
-{% endif %}
+
 {% endblock %}
 
 {% block inline_js %}
@@ -132,19 +137,6 @@
         const MAIN_PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
         let currentFeatured = null;
         let prayerTimes24h = null;
-
-        function syncSunriseDisplay() {
-            const sunriseAthan = document.getElementById('Sunrise-athan');
-            const infoSunrise = document.getElementById('info-sunrise-time');
-            if (sunriseAthan && infoSunrise) {
-                const sunriseTime = sunriseAthan.innerHTML || '--:--';
-                if (sunriseTime !== '--:--') {
-                    infoSunrise.innerHTML = sunriseTime;
-                } else {
-                    infoSunrise.innerHTML = '--:--';
-                }
-            }
-        }
 
         function findNextPrayer() {
             if (!prayerTimes24h) return null;
@@ -163,7 +155,7 @@
             if (!currentFeatured) return;
             const row = document.getElementById(currentFeatured);
             if (row) {
-                const nameNode = row.querySelector('.prayer-name');
+                const nameNode = row.querySelector('.compact-prayer-name');
                 const athanNode = document.getElementById(currentFeatured + '-athan');
                 const iqamaNode = document.getElementById(currentFeatured + '-iqama');
                 if (nameNode) document.getElementById('featured-name').innerHTML = nameNode.innerHTML;
@@ -182,15 +174,14 @@
             if (nextPrayer !== currentFeatured) {
                 currentFeatured = nextPrayer;
                 
-                // Hide current prayer from table, show others
-                MAIN_PRAYERS.forEach(name => {
+                const allPrayers = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+                allPrayers.forEach(name => {
                     const r = document.getElementById(name);
                     if (r) r.style.display = (name === nextPrayer) ? 'none' : '';
                 });
             }
             
             syncFeatured();
-            syncSunriseDisplay();
         }
 
         document.addEventListener('prayerTimesReady', function (e) {
@@ -211,11 +202,20 @@
             }
         });
 
-        // Run sync frequently to catch changes made by prayer_times_logic.js
         setInterval(() => {
             syncFeatured();
-            syncSunriseDisplay();
         }, 2000);
+
+        // Ticker Slideshow Logic
+        const tickerSlides = document.querySelectorAll('.ticker-slide');
+        if (tickerSlides.length > 0) {
+            let currentTickerIndex = 0;
+            setInterval(() => {
+                tickerSlides[currentTickerIndex].classList.remove('active');
+                currentTickerIndex = (currentTickerIndex + 1) % tickerSlides.length;
+                tickerSlides[currentTickerIndex].classList.add('active');
+            }, 8000);
+        }
     })();
 </script>
 {% endblock %}

@@ -211,31 +211,49 @@ body {
     }
 }
 
-/* ─── 3×3 Grid -> 2-column Layout ─── */
-.s2-grid {
+/* ─── 3 Columns Layout ─── */
+.s4-grid {
     display: grid;
-    grid-template-columns: 1fr 2fr;
-    grid-template-rows: 1fr;
+    grid-template-columns: 0.8fr 0.6fr 1.6fr;
+    grid-template-rows: 1fr auto;
     gap: 2vmin;
     height: 100%;
     width: 100%;
-    padding: 0.5vh 0.5vw;
-    overflow: hidden;
 }
 
-.s2-left-col {
+.s4-left-top {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2vmin;
+    min-height: 0;
+}
+
+.s4-center-top {
+    grid-column: 2;
+    grid-row: 1;
     display: flex;
     flex-direction: column;
     gap: 1.5vmin;
-    height: 100%;
+    min-height: 0;
 }
 
-.s2-featured {
-    flex: 0 0 auto;
+.s4-right-full {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+/* Column 1 */
+.s4-featured {
+    flex: 1.5;
     display: flex;
 }
 
-.s2-featured .prayer-card {
+.featured-card {
     width: 100%;
     flex: 1;
     display: flex;
@@ -245,49 +263,45 @@ body {
     border: none;
 }
 
-.s2-featured .prayer-card-header {
-    font-size: calc(clamp(1.2rem, 2.4vw, 2.4rem) * var(--font-multiplier-headers, 1)) !important;
-    padding: 2.5vmin 2.5vmin 1.5vmin;
+.featured-card .prayer-card-header {
+    font-size: calc(clamp(1.2rem, 2vw, 2.4rem) * var(--font-multiplier-headers, 1)) !important;
+    padding: 1.5vmin;
 }
 
-.s2-featured .prayer-card-content {
+.featured-card .prayer-card-content {
     flex-grow: 1;
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: space-around;
-    gap: 2vmin;
-    padding: 2vmin;
+    gap: 1vmin;
+    padding: 1vmin;
 }
 
-.s2-featured .time-container {
-    text-align: center;
-}
-
-.s2-featured .time-container:last-child .time-value {
-    font-size: calc(clamp(1.6rem, calc(2.4vh + 4vw), 5.6rem) * var(--font-multiplier-time-values, 1));
+.featured-card .time-container:last-child .time-value {
+    font-size: calc(clamp(1.6rem, 3vw, 5rem) * var(--font-multiplier-time-values, 1));
     font-weight: 800;
     letter-spacing: -0.03em;
 }
 
-.s2-featured .time-container:last-child .time-label {
+.featured-card .time-container:last-child .time-label {
     font-size: calc(clamp(0.65rem, 1vw, 1rem) * var(--font-multiplier-labels, 1));
 }
 
-.s2-featured .time-container:first-child .time-value {
-    font-size: calc(clamp(1rem, calc(0.8vh + 1.6vw), 2.4rem) * var(--font-multiplier-time-values, 1));
+.featured-card .time-container:first-child .time-value {
+    font-size: calc(clamp(1rem, 1.5vw, 2.4rem) * var(--font-multiplier-time-values, 1));
     opacity: 0.7;
 }
 
-.s2-featured .time-container:first-child .time-label {
+.featured-card .time-container:first-child .time-label {
     font-size: calc(clamp(0.5rem, 0.7vw, 0.7rem) * var(--font-multiplier-labels, 1));
     opacity: 0.6;
 }
 
-.s2-featured-footer {
+.s4-featured-footer {
     background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
     border-radius: 10px;
-    padding: 1.2vmin 2vmin;
+    padding: 1vmin 1.5vmin;
     margin: 0 1.5vmin 1.5vmin;
     display: flex;
     justify-content: space-between;
@@ -295,88 +309,30 @@ body {
     color: #ffffff;
 }
 
-.s2-featured-footer .s2-next-label {
-    font-size: calc(clamp(1.1rem, 1.4vw, 1.4rem) * var(--font-multiplier-labels, 1));
+.s4-featured-footer .s4-next-label {
+    font-size: calc(clamp(0.9rem, 1.2vw, 1.4rem) * var(--font-multiplier-labels, 1));
     text-transform: uppercase;
     letter-spacing: 0.12em;
     opacity: 0.85;
 }
 
-.s2-featured-footer .s2-next-time {
-    font-size: calc(clamp(1.1rem, 1.4vw, 1.7rem) * var(--font-multiplier-time-values, 1));
+.s4-featured-footer .s4-next-time {
+    font-size: calc(clamp(0.9rem, 1.2vw, 1.7rem) * var(--font-multiplier-time-values, 1));
     font-weight: 700;
 }
 
-/* ─── Table Layout for Other Prayers ─── */
-.s2-table-container {
-    flex: 1 1 auto;
-    background: var(--card-bg);
-    border-radius: var(--radius);
-    border: 1px solid var(--card-border);
-    box-shadow: var(--shadow-sm);
-    padding: 1.5vmin 2vmin;
-    overflow-y: auto;
+.s4-jumaa-card {
+    flex: 0.8;
 }
 
-.s2-table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: center;
-}
-
-.s2-table th, .s2-table td {
-    padding: 1vmin;
-    border-bottom: 1px solid var(--card-border);
-}
-
-.s2-table tr:last-child td {
-    border-bottom: none;
-}
-
-.s2-table th {
-    color: var(--text-muted);
-    font-size: calc(clamp(0.6rem, 0.8vw, 0.9rem) * var(--font-multiplier-labels, 1));
-    text-transform: uppercase;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-}
-
-.s2-table .prayer-name {
-    font-size: calc(clamp(0.9rem, 1.2vw, 1.4rem) * var(--font-multiplier-labels, 1));
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-weight: 700;
-    color: var(--primary-color);
-}
-
-.s2-table .info-row .prayer-name {
-    color: var(--text-muted);
-}
-
-.s2-table .athan-time, .s2-table .iqama-time {
-    font-size: calc(clamp(1.4rem, 1.8vw, 2.2rem) * var(--font-multiplier-time-values, 1));
-    font-weight: 700;
-    color: var(--text-color);
-}
-
-.s2-table .jumaa-row .prayer-name {
-    color: var(--primary-color);
-}
-
-/* ─── Info Card (Sunrise & Jumaa) ─── */
-.s2-info-card {
-    background: var(--card-bg);
-    border-radius: var(--radius);
-    border: 1px solid var(--card-border);
-    box-shadow: var(--shadow-sm);
-    padding: 1.5vmin 2vmin;
-    margin-top: auto;
+.s4-info-content {
     display: flex;
     flex-direction: row;
     justify-content: space-around;
     align-items: center;
-    gap: 2vmin;
+    padding: 1vmin;
     flex-wrap: wrap;
+    flex-grow: 1;
 }
 
 .info-block {
@@ -396,26 +352,32 @@ body {
 }
 
 .info-block-value {
-    font-size: calc(clamp(2rem, 6vw, 2rem) * var(--font-multiplier-time-values, 1));
+    font-size: calc(clamp(1.5rem, 2.5vw, 2.5rem) * var(--font-multiplier-time-values, 1));
     font-weight: 700;
     color: var(--text-color);
 }
 
+.s4-ticker-card {
+    grid-column: 1 / span 2;
+    grid-row: 2;
+    height: 12vh;
+    min-height: 80px;
+    margin-top: 0;
+    display: flex;
+    flex-direction: column;
+}
 
-/* Slideshow — Right column */
-.s2-bottom-panel {
-    background: var(--card-bg);
-    border-radius: var(--radius);
-    border: 1px solid var(--card-border);
-    box-shadow: var(--shadow-sm);
-    overflow: hidden;
-    position: relative;
+.ticker-content-container {
+    flex-grow: 1;
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 1vmin 2vmin;
+    overflow: hidden;
+    position: relative;
 }
 
-.s2-bottom-panel .slide-show {
+.news-ticker-slideshow {
     width: 100%;
     height: 100%;
     position: relative;
@@ -424,7 +386,116 @@ body {
     justify-content: center;
 }
 
-.s2-bottom-panel .slideshow-image {
+.ticker-slide {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: calc(clamp(1rem, 1.3vw, 1.6rem) * var(--font-multiplier-footers, 1)); /* Smaller font */
+    font-weight: 600;
+    color: var(--text-color);
+    padding: 1vmin;
+    word-wrap: break-word;
+    white-space: normal;
+}
+
+.ticker-slide.active {
+    opacity: 1;
+    z-index: 1;
+}
+
+/* Column 2: Compact Cards */
+.compact-card {
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: space-between;
+    padding: 0; /* Background goes edge-to-edge on prayer name */
+    overflow: hidden;
+}
+
+.compact-card.show-False {
+    display: none;
+}
+
+.compact-prayer-name {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: #ffffff;
+    font-size: calc(clamp(0.9rem, 1.4vw, 1.8rem) * var(--font-multiplier-labels, 1));
+    font-weight: 800;
+    text-transform: uppercase;
+    flex: 0.8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1vmin;
+}
+
+.compact-times {
+    display: flex;
+    flex-direction: row;
+    gap: 2vmin;
+    flex: 1.2;
+    justify-content: space-evenly;
+    align-items: center;
+    padding: 1vmin;
+}
+
+.compact-time-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.compact-time-label {
+    font-size: calc(clamp(0.5rem, 0.7vw, 0.9rem) * var(--font-multiplier-labels, 1));
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: -0.2vmin;
+}
+
+.compact-time-value {
+    font-size: calc(clamp(1.4rem, 1.8vw, 2.4rem) * var(--font-multiplier-time-values, 1));
+    font-weight: 700;
+    color: var(--text-color);
+}
+
+.current-prayer .compact-prayer-name {
+    background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+}
+
+.current-prayer .compact-time-label,
+.current-prayer .compact-time-value {
+    color: var(--primary-color);
+}
+
+/* Column 3: Slideshow */
+.s4-slideshow-card {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+}
+
+.slide-show {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.slideshow-image {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -433,65 +504,8 @@ body {
     transition: opacity 1s ease;
 }
 
-.s2-bottom-panel .slideshow-image.active {
+.slideshow-image.active {
     opacity: 1;
-}
-
-.s2-hidden-cards {
-    display: none;
-}
-
-/* Footer */
-.footer {
-    height: 5vh;
-    flex-shrink: 0;
-    width: 100%;
-    background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
-}
-
-.news-ticker {
-    width: 100%;
-    height: 100%;
-    background: transparent;
-    color: #ffffff;
-    font-size: calc(clamp(10px, 1.2vw, 13px) * var(--font-multiplier-footers, 1));
-    display: flex;
-    align-items: center;
-    overflow: hidden;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-}
-
-.ticker-content {
-    display: inline-flex;
-    white-space: nowrap;
-    padding-left: 100%;
-    will-change: transform;
-    animation: ticker-scroll 30s linear infinite;
-    align-items: center;
-    height: 100%;
-}
-
-.news-item {
-    display: inline-block;
-    padding: 0 1.5em;
-}
-
-.news-separator {
-    display: inline-block;
-    padding: 0 1em;
-    opacity: 0.6;
-}
-
-@keyframes ticker-scroll {
-    0% {
-        transform: translateX(0);
-    }
-
-    100% {
-        transform: translateX(-100%);
-    }
 }
 
 @media (max-width: 768px) {
@@ -527,32 +541,36 @@ body {
         padding: 2vw 4vw;
     }
 
-    .s2-grid {
+    .s4-grid {
         display: flex;
         flex-direction: column;
-        gap: 2vw;
+        gap: 4vw;
         height: auto;
         overflow-y: auto;
     }
 
-    .s2-left-col {
+    .s4-left-top, .s4-center-top, .s4-right-full {
         height: auto;
+        gap: 2vw;
     }
 
-    .s2-featured .prayer-card {
+    .s4-featured {
         min-height: 30vh;
     }
 
-    .s2-table-container {
-        min-height: 40vh;
+    .s4-jumaa-card {
+        min-height: 15vh;
     }
 
-    .s2-bottom-panel {
-        min-height: 25vh;
+    .s4-ticker-card {
+        min-height: 15vh;
     }
 
-    .footer {
-        height: auto;
-        min-height: 5vh;
+    .compact-card {
+        min-height: 8vh;
+    }
+
+    .s4-slideshow-card {
+        min-height: 30vh;
     }
 }
