@@ -1,0 +1,149 @@
+---
+- name: Deploy Django Docker website with Nginx and SSL
+  hosts: localhost
+  become: yes
+
+  vars:
+    website_name: masjidy.info
+    subdomain: "{{ subdomain }}"
+    username: "{{ username }}"
+    password: "{{ password }}"
+    app_port: "{{ app_port }}"
+    docker_image: masjidy
+    static_dir: "/var/www/html/masjidy.info/{{ subdomain }}/static"
+    media_dir: "/var/www/html/masjidy.info/{{ subdomain }}/media"
+    db_dir: "/var/www/html/masjidy.info/databases"
+    db_file: "{{ db_dir }}/{{ subdomain }}.sqlite3"
+    full_domain: "{{ subdomain }}.{{ website_name }}"
+    email: "admin@{{ website_name }}"
+
+  tasks:
+    - name: Ensure static, media, and db directories exist
+      file:
+        path: "{{ item }}"
+        state: directory
+        owner: "1000"
+        group: "1000"
+        mode: '0755'
+      loop:
+        - "{{ static_dir }}"
+        - "{{ media_dir }}"
+        - "{{ db_dir }}"
+
+    - name: Check if old Docker container exists
+      command: "docker inspect {{ subdomain }}_masjidy"
+      register: old_container
+      changed_when: false
+      ignore_errors: true
+
+    - name: Extract DB from old container to host (prevent data loss on upgrade)
+      command: "docker cp {{ subdomain }}_masjidy:/app/db.sqlite3 {{ db_file }}"
+      when: old_container.rc == 0
+      args:
+        creates: "{{ db_file }}"
+      ignore_errors: true
+
+    - name: Ensure SQLite database file exists on host
+      copy:
+        content: ""
+        dest: "{{ db_file }}"
+        force: no
+        owner: "1000"
+        group: "1000"
+        mode: '0644'
+
+    - name: Remove old Docker container if exists
+      community.docker.docker_container:
+        name: "{{ subdomain }}_masjidy"
+        state: absent
+        force_kill: yes
+
+    - name: Run Docker container
+      community.docker.docker_container:
+        name: "{{ subdomain }}_masjidy"
+        image: "{{ docker_image }}"
+        state: started
+        restart_policy: unless-stopped
+        env:
+          DJANGO_SUPERUSER_USERNAME: "{{ username }}"
+          DJANGO_SUPERUSER_EMAIL: "{{ email }}"
+          DJANGO_SUPERUSER_PASSWORD: "{{ password }}"
+          DJANGO_SETTINGS_MODULE: "AthanWebsite.settings.production"
+          ALLOWED_HOSTS: "{{ full_domain }},{{ website_name }}"
+        published_ports:
+          - "{{ app_port }}:8000"
+        volumes:
+          - "{{ static_dir }}:/app/static"
+          - "{{ media_dir }}:/app/media"
+          - "{{ db_file }}:/app/db.sqlite3"
+
+    - name: Obtain SSL certificate with certbot (standalone)
+      command: >
+        certbot certonly --nginx --non-interactive --agree-tos
+        --email osamaabuhamdan@yahoo.com
+        -d {{ full_domain }}
+      args:
+        creates: "/etc/letsencrypt/live/{{ full_domain }}/fullchain.pem"
+
+    - name: Create Nginx configuration file
+      copy:
+        dest: "/etc/nginx/sites-available/{{ subdomain }}_masjidy"
+        content: |
+          server {
+              listen 80;
+              server_name {{ full_domain }};
+
+              location /.well-known/acme-challenge/ {
+                  root /var/www/certbot;
+              }
+
+              location / {
+                  return 301 https://$host$request_uri;
+              }
+          }
+
+          server {
+              listen 443 ssl;
+              server_name {{ full_domain }};
+
+              ssl_certificate /etc/letsencrypt/live/{{ full_domain }}/fullchain.pem;
+              ssl_certificate_key /etc/letsencrypt/live/{{ full_domain }}/privkey.pem;
+
+              location /static/ {
+                  alias {{ static_dir }}/;
+              }
+
+              location /media/ {
+                  alias {{ media_dir }}/;
+              }
+
+              location / {
+                  proxy_pass http://127.0.0.1:{{ app_port }};
+                  proxy_set_header Host $host;
+                  proxy_set_header X-Real-IP $remote_addr;
+                  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                  proxy_set_header X-Forwarded-Proto $scheme;
+              }
+          }
+
+    - name: Enable Nginx site by creating symlink
+      file:
+        src: "/etc/nginx/sites-available/{{ subdomain }}_masjidy"
+        dest: "/etc/nginx/sites-enabled/{{ subdomain }}_masjidy"
+        state: link
+        force: yes
+
+    - name: Test Nginx config
+      command: nginx -t
+
+    - name: Reload Nginx
+      service:
+        name: nginx
+        state: reloaded
+
+    - name: Add cron job to clean up expired images daily
+      cron:
+        name: "Cleanup expired images for {{ subdomain }} container"
+        job: "docker exec {{ subdomain }}_masjidy python manage.py cleanup_expired_images >> /var/log/{{ subdomain }}_cleanup.log 2>&1"
+        minute: "0"
+        hour: "0"
