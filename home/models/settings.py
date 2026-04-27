@@ -1,14 +1,25 @@
 from django.db import models
-from wagtail.admin.panels import FieldPanel, FieldRowPanel, MultiFieldPanel, TabbedInterface, ObjectList
+from wagtail.admin.panels import FieldPanel, FieldRowPanel, MultiFieldPanel, TabbedInterface, ObjectList, InlinePanel
 from wagtail.contrib.settings.models import BaseSiteSetting, register_setting
+from wagtail.models import Orderable
+from modelcluster.fields import ParentalKey
+from modelcluster.models import ClusterableModel
 from colorfield.fields import ColorField
 
-@register_setting
-class MosqueSettings(BaseSiteSetting):
-    COUNTDOWN_CHOICES = [
-        ('athan', 'Next Athan'),
-        ('iqama', 'Next Iqama'),
+class AthkarItem(Orderable):
+    setting = ParentalKey('home.MosqueSettings', on_delete=models.CASCADE, related_name='athkar_items')
+    arabic_text = models.TextField(help_text="Arabic text for the Athkar")
+    english_text = models.TextField(help_text="English text for the Athkar")
+    duration = models.PositiveSmallIntegerField(default=1, help_text="Duration to show this slide (in minutes)")
+
+    panels = [
+        FieldPanel('duration'),
+        FieldPanel('arabic_text'),
+        FieldPanel('english_text'),
     ]
+
+@register_setting
+class MosqueSettings(BaseSiteSetting, ClusterableModel):
 
     METHOD_CHOICES = [
         (0, '0 - Jafari / Shia Ithna-Ashari'),
@@ -55,14 +66,17 @@ class MosqueSettings(BaseSiteSetting):
     iqama_audio = models.FileField(upload_to='audio/', null=True, blank=True)
     main_color = ColorField(default='#000000')
     secondary_color = ColorField(default='#000000')
-    countdown_display = models.CharField(
-        max_length=10,
-        choices=COUNTDOWN_CHOICES,
-        default='athan',
-        help_text="Choose whether the countdown timer shows time to next Athan or next Iqama."
-    )
     sunrise_label = models.CharField(max_length=100, default='Sunrise', help_text="Label for Sunrise")
     ishraq_label = models.CharField(max_length=100, default='Ishraq', help_text="Label for Ishraq")
+
+    # --- Post-Prayer Settings ---
+    blank_screen_for_prayers = models.BooleanField(default=True, help_text="Blank screen after regular prayers")
+    show_athkar_for_prayers = models.BooleanField(default=True, help_text="Show Athkar slideshow after regular prayers")
+    blank_screen_time_for_prayers = models.PositiveSmallIntegerField(default=10, help_text="Duration to blank screen for regular prayers (in minutes)")
+
+    blank_screen_for_jumaa = models.BooleanField(default=True, help_text="Blank screen during Jumu'ah")
+    show_athkar_for_jumaa = models.BooleanField(default=True, help_text="Show Athkar slideshow after Jumu'ah")
+    blank_screen_time_for_jumaa = models.PositiveSmallIntegerField(default=10, help_text="Duration to blank screen for Jumu'ah (in minutes)")
 
     # --- Advanced Athan API Settings ---
     calculation_method = models.IntegerField(
@@ -134,7 +148,24 @@ class MosqueSettings(BaseSiteSetting):
             FieldPanel('sunrise_label'),
             FieldPanel('ishraq_label'),
         ], heading="Labels"),
-        FieldPanel('countdown_display', heading="Countdown Timer"),
+    ]
+
+    post_prayer_panels = [
+        MultiFieldPanel([
+            FieldRowPanel([
+                FieldPanel('blank_screen_for_prayers'),
+                FieldPanel('show_athkar_for_prayers'),
+                FieldPanel('blank_screen_time_for_prayers'),
+            ]),
+        ], heading="Regular Prayers"),
+        MultiFieldPanel([
+            FieldRowPanel([
+                FieldPanel('blank_screen_for_jumaa'),
+                FieldPanel('show_athkar_for_jumaa'),
+                FieldPanel('blank_screen_time_for_jumaa'),
+            ]),
+        ], heading="Jumu'ah"),
+        InlinePanel('athkar_items', label="Athkar Items", heading="Athkar Slideshow Items"),
     ]
 
     audio_panels = [
@@ -149,6 +180,7 @@ class MosqueSettings(BaseSiteSetting):
         ObjectList(athan_panels, heading='Athan Settings'),
         ObjectList(display_panels, heading='Display'),
         ObjectList(audio_panels, heading='Audio'),
+        ObjectList(post_prayer_panels, heading='Post Prayer'),
     ])
 
     def get_tune_string(self):

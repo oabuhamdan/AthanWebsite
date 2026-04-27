@@ -162,7 +162,7 @@
                 updateSunriseDisplay();
             }
 
-            // Listen for prayer times data from prayer_times_logic.js
+            // Listen for prayer times data from prayer_manager.js
             document.addEventListener('prayerTimesReady', function(e) {
                 prayerTimes24h = e.detail.prayerTimes;
                 layoutCards();

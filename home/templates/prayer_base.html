@@ -21,11 +21,22 @@
          data-show-athan-popup="{{ page.show_athan_popup }}"
          data-show-iqamah-popup="{{ page.show_iqama_popup }}"
          data-show-ampm="{{ page.show_ampm }}"
-         data-countdown-display="{{ settings.home.MosqueSettings.countdown_display }}"
          {% if settings.home.MosqueSettings.calculation_method != None %}data-method="{{ settings.home.MosqueSettings.calculation_method }}"{% endif %}
          data-school="{{ settings.home.MosqueSettings.school }}"
          data-latitude-adjustment-method="{{ settings.home.MosqueSettings.latitude_adjustment_method }}"
          data-tune="{{ settings.home.MosqueSettings.get_tune_string }}"></div>
+    <div id="post-prayer-settings"
+         data-blank-for-prayers="{{ settings.home.MosqueSettings.blank_screen_for_prayers }}"
+         data-athkar-for-prayers="{{ settings.home.MosqueSettings.show_athkar_for_prayers }}"
+         data-blank-time-prayers="{{ settings.home.MosqueSettings.blank_screen_time_for_prayers }}"
+         data-blank-for-jumaa="{{ settings.home.MosqueSettings.blank_screen_for_jumaa }}"
+         data-athkar-for-jumaa="{{ settings.home.MosqueSettings.show_athkar_for_jumaa }}"
+         data-blank-time-jumaa="{{ settings.home.MosqueSettings.blank_screen_time_for_jumaa }}"
+         data-athkar-items='[{% for athkar in settings.home.MosqueSettings.athkar_items.all %}{"arabic": "{{ athkar.arabic_text|escapejs }}", "english": "{{ athkar.english_text|escapejs }}", "duration": {{ athkar.duration }}}{% if not forloop.last %},{% endif %}{% endfor %}]'>
+    </div>
+    <div id="jumaa-times-data"
+         data-jumaa-times='[{% for jumaa in settings.home.JumaaSettings.jumaa_times.all %}{"label": "{{ jumaa.label|escapejs }}", "time": "{{ jumaa.time|time:"H:i" }}"}{% if not forloop.last %},{% endif %}{% endfor %}]'>
+    </div>
     <div id="ads-settings"
          data-slideshow-speed="{{ page.slideshow_speed }}"
          data-ticker-speed="{{ page.ticker_speed }}">
@@ -42,10 +53,24 @@
     </div>
     <audio id="athan-audio" src="/media/{{ settings.home.MosqueSettings.athan_audio }}"></audio>
     <audio id="iqama-audio" src="/media/{{ settings.home.MosqueSettings.iqama_audio }}"></audio>
+
+    {# --- Post-Prayer Overlay --- #}
+    <div id="post-prayer-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: black; z-index: 9999; color: white; flex-direction: column; justify-content: center; align-items: center; text-align: center; font-family: sans-serif;">
+        <div id="athkar-container" style="display: none; max-width: 80%; padding: 20px;">
+            <div id="athkar-arabic" style="font-size: 5vw; margin-bottom: 40px; direction: rtl; line-height: 1.5;"></div>
+            <div id="athkar-english" style="font-size: 3vw; line-height: 1.5; color: #ddd;"></div>
+        </div>
+    </div>
 {% endblock %}
 
 {% block extra_js %}
-    <script src="{% static 'js/prayer_times_logic.js' %}"></script>
+    <script src="{% static 'js/config.js' %}"></script>
+    <script src="{% static 'js/time_utils.js' %}"></script>
+    <script src="{% static 'js/prayer_manager.js' %}"></script>
+    <script src="{% static 'js/notifications.js' %}"></script>
+    <script src="{% static 'js/ui_components.js' %}"></script>
+    <script src="{% static 'js/scheduler.js' %}"></script>
+    <script src="{% static 'js/main.js' %}"></script>
     {% block inline_js %}
     {% endblock %}
 {% endblock %}
