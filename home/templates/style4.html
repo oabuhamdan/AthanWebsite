@@ -58,13 +58,13 @@
             </div>
 
             <div class="prayer-card s4-jumaa-card">
-                <div class="prayer-card-header">Jumu'ah</div>
+                <div class="s4-jumaa-header">Jumu'ah</div>
                 <div class="prayer-card-content s4-info-content">
                     {% if page.show_jumaa_times and settings.home.JumaaSettings.jumaa_times.exists %}
                         {% for jumaa in settings.home.JumaaSettings.jumaa_times.all %}
                         <div class="info-block">
                             <span class="info-block-label">{{ jumaa.label }}</span>
-                            <span class="info-block-value">{{ jumaa.time|date:"h:i" }}</span>
+                            <span class="info-block-value">{{ jumaa.time|date:"g:i" }}</span>
                         </div>
                         {% endfor %}
                     {% else %}

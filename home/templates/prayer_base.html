@@ -12,6 +12,7 @@
             --font-multiplier-headers: {{ page.font_multiplier_headers|default:"1" }};
             --font-multiplier-time-values: {{ page.font_multiplier_time_values|default:"1" }};
             --font-multiplier-footers: {{ page.font_multiplier_footers|default:"1" }};
+            --font-multiplier-ticker: {{ page.font_multiplier_ticker|default:"1" }};
         }
     </style>
     {# --- Shared Settings Divs --- #}
@@ -55,12 +56,19 @@
     <audio id="iqama-audio" src="/media/{{ settings.home.MosqueSettings.iqama_audio }}"></audio>
 
     {# --- Post-Prayer Overlay --- #}
-    <div id="post-prayer-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: black; z-index: 9999; color: white; flex-direction: column; justify-content: center; align-items: center; text-align: center; font-family: sans-serif;">
-        <div id="athkar-container" style="display: none; max-width: 80%; padding: 20px;">
-            <div id="athkar-arabic" style="font-size: 5vw; margin-bottom: 40px; direction: rtl; line-height: 1.5;"></div>
-            <div id="athkar-english" style="font-size: 3vw; line-height: 1.5; color: #ddd;"></div>
+    <div id="post-prayer-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 9999; background: rgba(0, 0, 0, 0.8); justify-content: center; align-items: center;">
+    <div id="athkar-container" class="modal" style="display: none; width: 80%; height: 60%; position: relative; flex-direction: row; justify-content: space-between; align-items: center; padding: 2rem; box-sizing: border-box;">
+        <div style="width: 45%; text-align: right; direction: rtl; height: 100%; display: flex; align-items: center; justify-content: center;">
+            <h2 id="athkar-arabic" style="font-size: 3rem; margin: 0; line-height: 1.5;"></h2>
+        </div>
+        <div style="width: 10%; display: flex; justify-content: center; height: 80%;">
+            <div style="width: 2px; background-color: rgba(255, 255, 255, 0.3); height: 100%;"></div>
+        </div>
+        <div style="width: 45%; text-align: left; direction: ltr; height: 100%; display: flex; align-items: center; justify-content: center;">
+            <h3 id="athkar-english" style="font-size: 2rem; margin: 0; line-height: 1.5;"></h3>
         </div>
     </div>
+</div>
 {% endblock %}
 
 {% block extra_js %}

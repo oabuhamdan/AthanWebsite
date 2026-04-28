@@ -53,11 +53,11 @@ const TimeUtils = {
             const iqamaTime = TimeUtils.createTimeDate(prayer.iqamaTime);
             
             const isSunrise = prayer.name.toLowerCase() === 'sunrise';
-            const blankDuration = (pps.blankTimePrayers || 0) * 60000;
+            const blankDuration = (pps.blankTimePrayers || 0) * 1000;
             const blankEndTime = new Date(iqamaTime.getTime() + blankDuration);
             let totalAthkarDuration = 0;
             if (pps.athkarItems) {
-                pps.athkarItems.forEach(item => totalAthkarDuration += item.duration * 60000);
+                pps.athkarItems.forEach(item => totalAthkarDuration += item.duration * 1000);
             }
             const athkarEndTime = new Date(blankEndTime.getTime() + totalAthkarDuration);
 
@@ -71,7 +71,7 @@ const TimeUtils = {
                 let elapsed = now - blankEndTime;
                 let cumulative = 0;
                 for (let i = 0; i < pps.athkarItems.length; i++) {
-                    cumulative += pps.athkarItems[i].duration * 60000;
+                    cumulative += pps.athkarItems[i].duration * 1000;
                     if (elapsed < cumulative) {
                         currentAthkarIndex = i;
                         break;
@@ -88,11 +88,11 @@ const TimeUtils = {
         if (isFriday && CONFIG['jumaa_times']) {
             CONFIG['jumaa_times'].forEach(jumaa => {
                 const jumaaTime = TimeUtils.createTimeDate(jumaa.time);
-                const blankDuration = (pps.blankTimeJumaa || 0) * 60000;
+                const blankDuration = (pps.blankTimeJumaa || 0) * 1000;
                 const blankEndTime = new Date(jumaaTime.getTime() + blankDuration);
                 let totalAthkarDuration = 0;
                 if (pps.athkarItems) {
-                    pps.athkarItems.forEach(item => totalAthkarDuration += item.duration * 60000);
+                    pps.athkarItems.forEach(item => totalAthkarDuration += item.duration * 1000);
                 }
                 const athkarEndTime = new Date(blankEndTime.getTime() + totalAthkarDuration);
 
@@ -103,7 +103,7 @@ const TimeUtils = {
                     let elapsed = now - blankEndTime;
                     let cumulative = 0;
                     for (let i = 0; i < pps.athkarItems.length; i++) {
-                        cumulative += pps.athkarItems[i].duration * 60000;
+                        cumulative += pps.athkarItems[i].duration * 1000;
                         if (elapsed < cumulative) {
                             currentAthkarIndex = i;
                             break;
@@ -126,7 +126,7 @@ const TimeUtils = {
         } else if (currentState === 'athkar') {
             if (overlay) {
                 overlay.style.display = 'flex';
-                athkarContainer.style.display = 'block';
+                athkarContainer.style.display = 'flex';
                 if (currentAthkarIndex >= 0 && pps.athkarItems && pps.athkarItems[currentAthkarIndex]) {
                     const item = pps.athkarItems[currentAthkarIndex];
                     athkarArabic.textContent = item.arabic;

@@ -122,6 +122,7 @@ body {
 .Maghrib .prayer-card-header { background-color: var(--maghrib-color); }
 .Isha .prayer-card-header { background-color: var(--isha-color); }
 .Jumaa .prayer-card-header { background-color: var(--jumaa-color); }
+.countdown-card .prayer-card-header { background-color: var(--highlight-color); }
 
 .prayer-card .prayer-card-content {
     display: flex;
@@ -256,6 +257,7 @@ body {
     white-space: nowrap;
     padding-left: 100%;
     will-change: transform;
+    font-size: calc(clamp(0.9rem, 2vw, 1.8rem) * var(--font-multiplier-ticker, 1));
     animation: ticker-scroll 30s linear infinite;
     align-items: center;
     height: 100%;

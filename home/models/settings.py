@@ -10,7 +10,7 @@ class AthkarItem(Orderable):
     setting = ParentalKey('home.MosqueSettings', on_delete=models.CASCADE, related_name='athkar_items')
     arabic_text = models.TextField(help_text="Arabic text for the Athkar")
     english_text = models.TextField(help_text="English text for the Athkar")
-    duration = models.PositiveSmallIntegerField(default=1, help_text="Duration to show this slide (in minutes)")
+    duration = models.PositiveSmallIntegerField(default=1, help_text="Duration to show this slide (in seconds)")
 
     panels = [
         FieldPanel('duration'),
@@ -72,11 +72,11 @@ class MosqueSettings(BaseSiteSetting, ClusterableModel):
     # --- Post-Prayer Settings ---
     blank_screen_for_prayers = models.BooleanField(default=True, help_text="Blank screen after regular prayers")
     show_athkar_for_prayers = models.BooleanField(default=True, help_text="Show Athkar slideshow after regular prayers")
-    blank_screen_time_for_prayers = models.PositiveSmallIntegerField(default=10, help_text="Duration to blank screen for regular prayers (in minutes)")
+    blank_screen_time_for_prayers = models.PositiveSmallIntegerField(default=10, help_text="Duration to blank screen for regular prayers (in seconds)")
 
     blank_screen_for_jumaa = models.BooleanField(default=True, help_text="Blank screen during Jumu'ah")
     show_athkar_for_jumaa = models.BooleanField(default=True, help_text="Show Athkar slideshow after Jumu'ah")
-    blank_screen_time_for_jumaa = models.PositiveSmallIntegerField(default=10, help_text="Duration to blank screen for Jumu'ah (in minutes)")
+    blank_screen_time_for_jumaa = models.PositiveSmallIntegerField(default=10, help_text="Duration to blank screen for Jumu'ah (in seconds)")
 
     # --- Advanced Athan API Settings ---
     calculation_method = models.IntegerField(

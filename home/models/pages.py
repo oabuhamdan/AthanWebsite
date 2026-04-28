@@ -22,6 +22,7 @@ class PrayerTimesPage(AbstractPrayerTimesPage):
     font_multiplier_headers = models.FloatField(default=1.0, validators=[MinValueValidator(1.0), MaxValueValidator(10.0)])
     font_multiplier_time_values = models.FloatField(default=1.0, validators=[MinValueValidator(1.0), MaxValueValidator(10.0)])
     font_multiplier_footers = models.FloatField(default=1.0, validators=[MinValueValidator(1.0), MaxValueValidator(10.0)])
+    font_multiplier_ticker = models.FloatField(default=1.0, validators=[MinValueValidator(1.0), MaxValueValidator(10.0)])
 
     content_panels = Page.content_panels + [
         FieldRowPanel([
@@ -50,6 +51,7 @@ class PrayerTimesPage(AbstractPrayerTimesPage):
             FieldPanel('font_multiplier_headers'),
             FieldPanel('font_multiplier_time_values'),
             FieldPanel('font_multiplier_footers'),
+            FieldPanel('font_multiplier_ticker'),
         ], heading="Font Size Multipliers", classname="collapsible collapsed")
     ]
 
