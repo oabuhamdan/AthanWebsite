@@ -30,6 +30,7 @@ class AbstractPrayerTimesPage(PrayerPageMixin, Page):
     show_iqama_popup = models.BooleanField(default=True)
     show_jumaa_times = models.BooleanField(default=True)
     show_ampm = models.BooleanField(default=False, verbose_name="12/24 hr format")
+    show_ampm_label = models.BooleanField(default=True, verbose_name="Show AM/PM label")
 
     class Meta:
         abstract = True

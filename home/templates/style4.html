@@ -142,7 +142,15 @@
             if (!prayerTimes24h) return null;
             const now = new Date();
             for (const name of MAIN_PRAYERS) {
-                const timeStr = prayerTimes24h[name];
+                let timeStr = prayerTimes24h[name]; // Athan time
+                // Try to get Iqama time from CONFIG if available
+                if (window.CONFIG && window.CONFIG.prayers) {
+                    const p = window.CONFIG.prayers.find(pr => pr.name === name);
+                    if (p && p.iqamaTime && p.iqamaTime.includes(':')) {
+                        timeStr = p.iqamaTime;
+                    }
+                }
+                
                 if (!timeStr || !timeStr.includes(':')) continue;
                 const [h, m] = timeStr.split(':').map(Number);
                 const prayerDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m);

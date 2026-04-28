@@ -23,6 +23,7 @@ const ConfigManager = {
                 'iqama_popup': gs.showIqamahPopup === "True",
                 'athan_popup': gs.showAthanPopup === "True",
                 'show_ampm': gs.showAmpm === "True",
+                'show_ampm_label': gs.showAmpmLabel === "True",
                 'method': gs.method || '',
                 'school': gs.school || '0',
                 'latitudeAdjustmentMethod': gs.latitudeAdjustmentMethod || '0',
@@ -34,10 +35,10 @@ const ConfigManager = {
                 CONFIG['post_prayer'] = {
                     blankForPrayers: pps.blankForPrayers === "True",
                     athkarForPrayers: pps.athkarForPrayers === "True",
-                    blankTimePrayers: parseInt(pps.blankTimePrayers, 10) || 0,
+                    blankTimePrayers: (parseInt(pps.blankTimePrayers, 10) || 0) * 60,
                     blankForJumaa: pps.blankForJumaa === "True",
                     athkarForJumaa: pps.athkarForJumaa === "True",
-                    blankTimeJumaa: parseInt(pps.blankTimeJumaa, 10) || 0,
+                    blankTimeJumaa: (parseInt(pps.blankTimeJumaa, 10) || 0) * 60,
                     athkarItems: JSON.parse(pps.athkarItems || '[]')
                 };
             }

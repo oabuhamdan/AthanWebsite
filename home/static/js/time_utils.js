@@ -7,8 +7,10 @@ const TimeUtils = {
         const hours12 = hours % 12 || 12;
         const modifier = hours >= 12 ? 'PM' : 'AM';
 
+        const showLabel = CONFIG['general_settings'] && CONFIG['general_settings']['show_ampm_label'] !== false;
+
         return includeAMPM ?
-            `${hours12}:${String(minutes).padStart(2, '0')}<span class="ampm">${modifier}</span>` :
+            `${hours12}:${String(minutes).padStart(2, '0')}${showLabel ? `<span class="ampm">${modifier}</span>` : ''}` :
             `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
 
     },
@@ -31,7 +33,8 @@ const TimeUtils = {
         const hours12 = hours % 12 || 12;
         const is12Hr = CONFIG['general_settings']['show_ampm'];
         const displayHours = is12Hr ? hours12 : hours;
-        const ampmStr = is12Hr ? `<span class="ampm">${modifier}</span>` : '';
+        const showLabel = CONFIG['general_settings'] && CONFIG['general_settings']['show_ampm_label'] !== false;
+        const ampmStr = (is12Hr && showLabel) ? `<span class="ampm">${modifier}</span>` : '';
         const timeString = `${String(displayHours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}${ampmStr}`;
         document.getElementById('current-time').innerHTML = timeString;
     },
@@ -117,16 +120,37 @@ const TimeUtils = {
         const athkarContainer = document.getElementById('athkar-container');
         const athkarArabic = document.getElementById('athkar-arabic');
         const athkarEnglish = document.getElementById('athkar-english');
+        
+        // Ensure overlay is inside .container if it exists
+        const container = document.querySelector('.container');
+        if (container && overlay && overlay.parentElement !== container) {
+            container.style.position = 'relative';
+            container.appendChild(overlay);
+            overlay.style.position = 'absolute';
+            overlay.style.width = '100%';
+            overlay.style.height = '100%';
+            overlay.style.top = '0';
+            overlay.style.left = '0';
+            overlay.style.borderRadius = window.getComputedStyle(container).borderRadius || '0';
+        }
 
         if (currentState === 'blank') {
             if (overlay) {
                 overlay.style.display = 'flex';
+                overlay.style.backgroundColor = 'rgba(0, 0, 0, 0.95)';
                 athkarContainer.style.display = 'none';
             }
         } else if (currentState === 'athkar') {
             if (overlay) {
                 overlay.style.display = 'flex';
+                // Similar color to primary color, using CSS var if available
+                overlay.style.background = 'linear-gradient(135deg, var(--primary-color, rgba(0,0,0,0.9)), var(--secondary-color, rgba(0,0,0,0.8)))';
                 athkarContainer.style.display = 'flex';
+                athkarContainer.style.background = 'transparent'; // Remove inner background
+                athkarContainer.style.animation = 'none'; // Ensure no beating
+                athkarContainer.style.width = '100%';
+                athkarContainer.style.height = '100%';
+                athkarContainer.style.boxSizing = 'border-box';
                 if (currentAthkarIndex >= 0 && pps.athkarItems && pps.athkarItems[currentAthkarIndex]) {
                     const item = pps.athkarItems[currentAthkarIndex];
                     athkarArabic.textContent = item.arabic;

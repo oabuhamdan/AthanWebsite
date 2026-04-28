@@ -29,6 +29,7 @@ class PrayerTimesPage(AbstractPrayerTimesPage):
             FieldPanel('template_choice'),
             FieldPanel('show_jumaa_times'),
             FieldPanel('show_ampm'),
+            FieldPanel('show_ampm_label'),
         ], heading="General Settings"),
         FieldRowPanel([
             FieldPanel('show_athan_popup'),

@@ -279,7 +279,7 @@ body {
 }
 
 .featured-card .time-container .time-value {
-    font-size: calc(clamp(0.9rem, 1.8vw, 2.5rem) * var(--font-multiplier-time-values, 1));
+    font-size: calc(clamp(1.5rem, 2.2vw, 3.0rem) * var(--font-multiplier-time-values, 1));
     font-weight: 800;
     letter-spacing: -0.03em;
 }
@@ -300,7 +300,7 @@ body {
 }
 
 .s4-featured-footer .s4-next-label {
-    font-size: calc(clamp(0.9rem, 1.2vw, 1.4rem) * var(--font-multiplier-labels, 1));
+    font-size: calc(clamp(0.7rem, 1.0vw, 1.2rem) * var(--font-multiplier-labels, 1));
     text-transform: uppercase;
     letter-spacing: 0.12em;
     opacity: 0.85;
