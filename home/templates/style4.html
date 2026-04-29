@@ -141,6 +141,18 @@
         function findNextPrayer() {
             if (!prayerTimes24h) return null;
             const now = new Date();
+            
+            let durationMins = 0;
+            if (window.CONFIG && window.CONFIG.post_prayer) {
+                const pps = window.CONFIG.post_prayer;
+                let durationSecs = 0;
+                if (pps.blankForPrayers) durationSecs += pps.blankTimePrayers || 0;
+                if (pps.athkarForPrayers && pps.athkarItems) {
+                    pps.athkarItems.forEach(item => durationSecs += item.duration);
+                }
+                durationMins = Math.ceil(durationSecs / 60);
+            }
+
             for (const name of MAIN_PRAYERS) {
                 let timeStr = prayerTimes24h[name]; // Athan time
                 // Try to get Iqama time from CONFIG if available
@@ -154,6 +166,8 @@
                 if (!timeStr || !timeStr.includes(':')) continue;
                 const [h, m] = timeStr.split(':').map(Number);
                 const prayerDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m);
+                prayerDate.setMinutes(prayerDate.getMinutes() + durationMins);
+                
                 if (prayerDate > now) return name;
             }
             return MAIN_PRAYERS[0];

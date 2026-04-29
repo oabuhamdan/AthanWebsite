@@ -77,6 +77,7 @@ class MosqueSettings(BaseSiteSetting, ClusterableModel):
     blank_screen_for_jumaa = models.BooleanField(default=True, help_text="Blank screen during Jumu'ah")
     show_athkar_for_jumaa = models.BooleanField(default=True, help_text="Show Athkar slideshow after Jumu'ah")
     blank_screen_time_for_jumaa = models.PositiveSmallIntegerField(default=10, help_text="Duration to blank screen for Jumu'ah (in minutes)")
+    athkar_font_multiplier = models.FloatField(default=1.0, help_text="Font size multiplier for Athkar")
 
     # --- Advanced Athan API Settings ---
     calculation_method = models.IntegerField(
@@ -165,6 +166,7 @@ class MosqueSettings(BaseSiteSetting, ClusterableModel):
                 FieldPanel('blank_screen_time_for_jumaa'),
             ]),
         ], heading="Jumu'ah"),
+        FieldPanel('athkar_font_multiplier'),
         InlinePanel('athkar_items', label="Athkar Items", heading="Athkar Slideshow Items"),
     ]
 
