@@ -48,6 +48,56 @@ class PageTests(SiteTestCase):
             self.assertContains(response, "prayer-card")
 
 
+class HomeBlocksTests(SiteTestCase):
+    def _body(self):
+        from wagtail.images.tests.utils import get_test_image_file
+        from wagtail.images.models import Image
+        image = Image.objects.create(title="t", file=get_test_image_file())
+        return [
+            {"type": "banner", "value": {"heading": "Banner Heading", "subheading": "Banner Sub",
+                                         "image": image.pk, "button_text": "Go", "button_url": "https://example.com/b"}},
+            {"type": "announcement", "value": {"title": "Announce Title", "body": "<p>Announce body</p>",
+                                               "date": "2026-01-02", "urgency": "urgent"}},
+            {"type": "rich_text", "value": "<h2>Rich Heading</h2><p>Rich text</p>"},
+            {"type": "image", "value": image.pk},
+            {"type": "gallery", "value": {"heading": "Gallery Heading", "images": [image.pk, image.pk]}},
+            {"type": "call_to_action", "value": {"heading": "CTA Heading", "description": "CTA desc",
+                                                 "button_text": "Donate", "button_url": "https://example.com/d"}},
+            {"type": "card_row", "value": [{"title": "Card One", "body": "<p>x</p>", "image": image.pk,
+                                            "link_url": "https://example.com/c"}]},
+            {"type": "spacer", "value": {"height": "large"}},
+            {"type": "prayer_widget", "value": {"heading": "Today's Prayers"}},
+            {"type": "raw_html", "value": "<div id='raw-marker'>raw</div>"},
+        ]
+
+    def test_every_block_type_renders(self):
+        import json
+        home = HomeSettings.for_site(self.site)
+        home.body = json.dumps(self._body())
+        home.save()
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        for text in ("Banner Heading", "Announce Title", "Rich Heading", "Gallery Heading", "CTA Heading",
+                     "Card One", "hp-spacer-large", "raw-marker", "Today&#x27;s Prayers",
+                     'data-widget="prayer-times"', "js/prayer_widget.js"):
+            self.assertContains(response, text)
+        for prayer in ("Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"):
+            self.assertContains(response, f'data-prayer="{prayer}"')
+        self.assertContains(response, "w-athan")
+        self.assertContains(response, "w-iqama")
+
+    def test_empty_state_and_default_nav_link(self):
+        response = self.client.get("/")
+        self.assertContains(response, "hp-empty")
+        self.assertContains(response, 'href="/prayer-times/"')
+
+    def test_contrast_filter(self):
+        from home.templatetags.filters import contrast_color
+        self.assertEqual(contrast_color("#000000"), "#ffffff")
+        self.assertEqual(contrast_color("#ffffff"), "#111827")
+        self.assertEqual(contrast_color("zzz"), "#ffffff")
+
+
 class IqamaPriorityTests(SiteTestCase):
     def test_range_beats_fixed_beats_minutes(self):
         s = IqamaSettings.for_site(self.site)

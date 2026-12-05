@@ -1,88 +1,11 @@
-{% load filters %}
-<div class="prayer-widget" id="prayer-widget-{{ self.id }}">
-    {% if self.heading %}
-    <h3 class="prayer-widget-heading" style="text-align: center; margin-bottom: 20px;">{{ self.heading }}</h3>
-    {% endif %}
-    <div class="prayer-widget-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
-        {% for prayer in "Fajr,Dhuhr,Asr,Maghrib,Isha"|slice:"," %}
-        <div class="prayer-widget-card" data-prayer="{{ prayer }}">
-            <h4 style="margin: 0 0 10px 0; border-bottom: 1px solid #eee; padding-bottom: 5px;">{{ prayer }}</h4>
-            <div style="display: flex; justify-content: space-between; font-size: 0.9em;">
-                <span>Athan:</span> <strong class="w-athan">--:--</strong>
-            </div>
-            <div style="display: flex; justify-content: space-between; font-size: 0.9em; margin-top: 5px;">
-                <span>Iqama:</span> <strong class="w-iqama">--:--</strong>
-            </div>
-        </div>
-        {% endfor %}
+<div class="prayer-widget" data-widget="prayer-times">
+    {% if self.heading %}<h3 class="prayer-widget-heading">{{ self.heading }}</h3>{% endif %}
+    <div class="prayer-widget-grid">
+        <div class="prayer-widget-card" data-prayer="Fajr"><h4>Fajr</h4><dl><dt>Athan</dt><dd class="w-athan">--:--</dd><dt>Iqama</dt><dd class="w-iqama">--:--</dd></dl></div>
+        <div class="prayer-widget-card" data-prayer="Dhuhr"><h4>Dhuhr</h4><dl><dt>Athan</dt><dd class="w-athan">--:--</dd><dt>Iqama</dt><dd class="w-iqama">--:--</dd></dl></div>
+        <div class="prayer-widget-card" data-prayer="Asr"><h4>Asr</h4><dl><dt>Athan</dt><dd class="w-athan">--:--</dd><dt>Iqama</dt><dd class="w-iqama">--:--</dd></dl></div>
+        <div class="prayer-widget-card" data-prayer="Maghrib"><h4>Maghrib</h4><dl><dt>Athan</dt><dd class="w-athan">--:--</dd><dt>Iqama</dt><dd class="w-iqama">--:--</dd></dl></div>
+        <div class="prayer-widget-card" data-prayer="Isha"><h4>Isha</h4><dl><dt>Athan</dt><dd class="w-athan">--:--</dd><dt>Iqama</dt><dd class="w-iqama">--:--</dd></dl></div>
     </div>
+    <p class="prayer-widget-error" hidden>Prayer times could not be loaded right now. Please try again later.</p>
 </div>
-
-<script>
-    (function() {
-        const city = "{{ settings.home.MosqueSettings.city|escapejs }}";
-        const country = "{{ settings.home.MosqueSettings.country|escapejs }}";
-        const method = "{{ settings.home.MosqueSettings.calculation_method|default:''|escapejs }}";
-        const school = "{{ settings.home.MosqueSettings.school|default:'0'|escapejs }}";
-        const tune = "{{ settings.home.MosqueSettings.get_tune_string|escapejs }}";
-        const latAdj = "{{ settings.home.MosqueSettings.latitude_adjustment_method|default:'0'|escapejs }}";
-        
-        const iqamaTimes = {
-            "Fajr": "{{ 'Fajr'|iqama_time|escapejs }}",
-            "Dhuhr": "{{ 'Dhuhr'|iqama_time|escapejs }}",
-            "Asr": "{{ 'Asr'|iqama_time|escapejs }}",
-            "Maghrib": "{{ 'Maghrib'|iqama_time|escapejs }}",
-            "Isha": "{{ 'Isha'|iqama_time|escapejs }}"
-        };
-
-        const use12hr = "{{ settings.home.MosqueSettings.show_ampm }}" === "True";
-
-        function convertTo12HourFormat(time24, includeAMPM = false) {
-            if (!time24 || !time24.includes(':')) return time24;
-            const [hours, minutes] = time24.split(':').map(Number);
-            const hours12 = hours % 12 || 12;
-            const modifier = hours >= 12 ? 'PM' : 'AM';
-            return includeAMPM ? `${hours12}:${String(minutes).padStart(2, '0')} ${modifier}` : `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
-        }
-
-        function addMinutesToTime(time24, minutes) {
-            if (!time24 || !time24.includes(':')) return time24;
-            const [hours, mins] = time24.split(':').map(Number);
-            const date = new Date();
-            date.setHours(hours, mins + parseInt(minutes), 0);
-            return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
-        }
-
-        let url = `https://api.aladhan.com/v1/timingsByCity/today?city=${encodeURIComponent(city)}&country=${encodeURIComponent(country)}`;
-        if (method) url += `&method=${method}`;
-        if (school && school !== '0') url += `&school=${school}`;
-        if (latAdj && latAdj !== '0') url += `&latitudeAdjustmentMethod=${latAdj}`;
-        if (tune) url += `&tune=${encodeURIComponent(tune)}`;
-
-        fetch(url)
-            .then(response => response.json())
-            .then(data => {
-                const timings = data.data.timings;
-                const isOnlyDigits = str => /^\d+$/.test(str);
-                
-                const widget = document.getElementById("prayer-widget-{{ self.id }}");
-                if (!widget) return;
-                
-                const cards = widget.querySelectorAll('.prayer-widget-card');
-                cards.forEach(card => {
-                    const pName = card.dataset.prayer;
-                    const athanTime = timings[pName];
-                    if (athanTime) {
-                        card.querySelector('.w-athan').textContent = convertTo12HourFormat(athanTime, use12hr);
-                        
-                        let iqamaTime = iqamaTimes[pName];
-                        if (isOnlyDigits(iqamaTime)) {
-                            iqamaTime = addMinutesToTime(athanTime, iqamaTime);
-                        }
-                        card.querySelector('.w-iqama').textContent = convertTo12HourFormat(iqamaTime, use12hr);
-                    }
-                });
-            })
-            .catch(err => console.error("Error fetching timings for widget", err));
-    })();
-</script>

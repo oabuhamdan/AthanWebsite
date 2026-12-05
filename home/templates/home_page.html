@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load wagtailcore_tags wagtailimages_tags static %}
+{% load wagtailcore_tags wagtailimages_tags static filters %}
 
 {% block extra_css %}
     <link rel="stylesheet" href="{% static 'css/home_page.css' %}">
@@ -7,6 +7,8 @@
         :root {
             --hp-primary: {{ settings.home.MosqueSettings.main_color }};
             --hp-secondary: {{ settings.home.MosqueSettings.secondary_color }};
+            --hp-on-primary: {{ settings.home.MosqueSettings.main_color|contrast_color }};
+            --hp-on-secondary: {{ settings.home.MosqueSettings.secondary_color|contrast_color }};
             --navbar-bg: {{ settings.home.LayoutSettings.navbar_bg_color }};
             --navbar-text: {{ settings.home.LayoutSettings.navbar_text_color }};
             --footer-bg: {{ settings.home.LayoutSettings.footer_bg_color }};
@@ -20,20 +22,23 @@
 {% block content %}
     {# --- Navbar --- #}
     {% if settings.home.LayoutSettings.show_navbar %}
-    <nav class="hp-navbar" id="hp-navbar">
+    <nav class="hp-navbar" id="hp-navbar" aria-label="Main">
         <div class="hp-navbar-inner">
-            <div class="hp-navbar-brand">
+            <a class="hp-navbar-brand" href="/">
                 {% if settings.home.MosqueSettings.logo %}
-                    {% image settings.home.MosqueSettings.logo fill-60x60 class="hp-navbar-logo" %}
+                    {% image settings.home.MosqueSettings.logo fill-80x80 class="hp-navbar-logo" alt="" %}
                 {% endif %}
                 <span class="hp-navbar-title">{{ settings.home.MosqueSettings.mosque_name }}</span>
-            </div>
-            <div class="hp-navbar-links">
+            </a>
+            <button type="button" class="hp-navbar-toggle" id="hp-navbar-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="hp-navbar-links">
+                <span></span><span></span><span></span>
+            </button>
+            <div class="hp-navbar-links" id="hp-navbar-links">
                 {% for link in settings.home.LayoutSettings.navbar_links.all %}
                     <a href="{{ link.get_url }}" class="hp-navbar-link"
-                       {% if link.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>
-                        {{ link.label }}
-                    </a>
+                       {% if link.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>{{ link.label }}</a>
+                {% empty %}
+                    <a href="/prayer-times/" class="hp-navbar-link">Prayer Times</a>
                 {% endfor %}
             </div>
         </div>
@@ -55,7 +60,7 @@
                         <a href="{{ widget.content }}" class="hp-sidebar-widget-link">{{ widget.title }}</a>
                     {% elif widget.widget_type == 'prayer_times' %}
                         <div class="hp-sidebar-prayer-times">
-                            <p>Visit the prayer times page for live times.</p>
+                            <a href="/prayer-times/" class="hp-sidebar-widget-link">View today's prayer times</a>
                         </div>
                     {% endif %}
                 </div>
@@ -74,7 +79,8 @@
             {% if not page.body %}
                 <div class="hp-empty">
                     <h2>Welcome to {{ settings.home.MosqueSettings.mosque_name }}</h2>
-                    <p>Add content blocks from the admin panel to build your page.</p>
+                    <p>This page is being set up. In the meantime, see today's prayer times.</p>
+                    <a href="/prayer-times/" class="hp-empty-btn">Prayer times</a>
                 </div>
             {% endif %}
         </main>
@@ -97,4 +103,19 @@
             {% endif %}
         </div>
     </footer>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/prayer_widget.js' %}" defer></script>
+    <script>
+        (function () {
+            var btn = document.getElementById('hp-navbar-toggle');
+            var nav = document.getElementById('hp-navbar');
+            if (!btn || !nav) return;
+            btn.addEventListener('click', function () {
+                var open = nav.classList.toggle('is-open');
+                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            });
+        })();
+    </script>
 {% endblock %}

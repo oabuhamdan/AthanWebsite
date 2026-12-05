@@ -1,4 +1,4 @@
-<div class="hp-banner" {% if self.image %}style="background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('{{ self.image.file.url }}');"{% endif %}>
+<div class="hp-banner{% if self.image %} has-image{% endif %}" {% if self.image %}style="background-image: linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url('{{ self.image.file.url }}');"{% endif %}>
     <div class="hp-banner-content">
         <h2 class="hp-banner-heading">{{ self.heading }}</h2>
         {% if self.subheading %}

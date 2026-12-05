@@ -2,7 +2,7 @@
     <div class="hp-announcement-header">
         <h3 class="hp-announcement-title">{{ self.title }}</h3>
         {% if self.date %}
-            <span class="hp-announcement-date">{{ self.date }}</span>
+            <span class="hp-announcement-date">{{ self.date|date:"j F Y" }}</span>
         {% endif %}
     </div>
     <div class="hp-announcement-body">
