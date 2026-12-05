@@ -3,21 +3,43 @@
   hosts: localhost
   become: yes
 
+  # Usage (one run per mosque; the mosque points its own domain/subdomain at this server's IP):
+  #   ansible-playbook deploy_website_ansible.yml \
+  #     -e domain=prayers.example-mosque.org -e username=admin -e password=... -e app_port=8101 \
+  #     [-e masjid_name="Example Mosque"] [-e build_image=true] [-e certbot_email=you@example.com]
   vars:
-    website_name: masjidy.info
-    subdomain: "{{ subdomain }}"
-    username: "{{ username }}"
-    password: "{{ password }}"
-    app_port: "{{ app_port }}"
+    site_id: "{{ domain | regex_replace('[^A-Za-z0-9]', '-') }}"
+    container_name: "masjid_{{ site_id }}"
     docker_image: masjidy
-    static_dir: "/var/www/html/masjidy.info/{{ subdomain }}/static"
-    media_dir: "/var/www/html/masjidy.info/{{ subdomain }}/media"
-    db_dir: "/var/www/html/masjidy.info/databases"
-    db_file: "{{ db_dir }}/{{ subdomain }}.sqlite3"
-    full_domain: "{{ subdomain }}.{{ website_name }}"
-    email: "admin@{{ website_name }}"
+    build_image: false
+    repo_dir: "{{ playbook_dir }}"
+    masjid_name: "Masjid Name"
+    data_root: /var/www/masjid
+    static_dir: "{{ data_root }}/{{ site_id }}/static"
+    media_dir: "{{ data_root }}/{{ site_id }}/media"
+    db_dir: "{{ data_root }}/databases"
+    db_file: "{{ db_dir }}/{{ site_id }}.sqlite3"
+    certbot_email: "admin@{{ domain }}"
 
   tasks:
+    - name: Require a domain and credentials
+      assert:
+        that:
+          - domain is defined
+          - username is defined
+          - password is defined
+          - app_port is defined
+        fail_msg: "Pass -e domain=... -e username=... -e password=... -e app_port=..."
+
+    - name: Build the Docker image from this repository
+      community.docker.docker_image:
+        name: "{{ docker_image }}"
+        source: build
+        build:
+          path: "{{ repo_dir }}"
+        force_source: true
+      when: build_image | bool
+
     - name: Ensure static, media, and db directories exist
       file:
         path: "{{ item }}"
@@ -31,13 +53,13 @@
         - "{{ db_dir }}"
 
     - name: Check if old Docker container exists
-      command: "docker inspect {{ subdomain }}_masjidy"
+      command: "docker inspect {{ container_name }}"
       register: old_container
       changed_when: false
       ignore_errors: true
 
     - name: Extract DB from old container to host (prevent data loss on upgrade)
-      command: "docker cp {{ subdomain }}_masjidy:/app/db.sqlite3 {{ db_file }}"
+      command: "docker cp {{ container_name }}:/app/db.sqlite3 {{ db_file }}"
       when: old_container.rc == 0
       args:
         creates: "{{ db_file }}"
@@ -54,22 +76,24 @@
 
     - name: Remove old Docker container if exists
       community.docker.docker_container:
-        name: "{{ subdomain }}_masjidy"
+        name: "{{ container_name }}"
         state: absent
         force_kill: yes
 
     - name: Run Docker container
       community.docker.docker_container:
-        name: "{{ subdomain }}_masjidy"
+        name: "{{ container_name }}"
         image: "{{ docker_image }}"
         state: started
         restart_policy: unless-stopped
         env:
           DJANGO_SUPERUSER_USERNAME: "{{ username }}"
-          DJANGO_SUPERUSER_EMAIL: "{{ email }}"
+          DJANGO_SUPERUSER_EMAIL: "{{ certbot_email }}"
+          MASJID_NAME: "{{ masjid_name }}"
+          DJANGO_SECRET_KEY: "{{ (domain ~ password ~ 'masjid-secret') | hash('sha256') }}"
           DJANGO_SUPERUSER_PASSWORD: "{{ password }}"
           DJANGO_SETTINGS_MODULE: "AthanWebsite.settings.production"
-          ALLOWED_HOSTS: "{{ full_domain }},{{ website_name }}"
+          ALLOWED_HOSTS: "{{ domain }}"
         published_ports:
           - "{{ app_port }}:8000"
         volumes:
@@ -80,18 +104,18 @@
     - name: Obtain SSL certificate with certbot (standalone)
       command: >
         certbot certonly --nginx --non-interactive --agree-tos
-        --email osamaabuhamdan@yahoo.com
-        -d {{ full_domain }}
+        --email {{ certbot_email }}
+        -d {{ domain }}
       args:
-        creates: "/etc/letsencrypt/live/{{ full_domain }}/fullchain.pem"
+        creates: "/etc/letsencrypt/live/{{ domain }}/fullchain.pem"
 
     - name: Create Nginx configuration file
       copy:
-        dest: "/etc/nginx/sites-available/{{ subdomain }}_masjidy"
+        dest: "/etc/nginx/sites-available/{{ container_name }}"
         content: |
           server {
               listen 80;
-              server_name {{ full_domain }};
+              server_name {{ domain }};
 
               location /.well-known/acme-challenge/ {
                   root /var/www/certbot;
@@ -104,10 +128,10 @@
 
           server {
               listen 443 ssl;
-              server_name {{ full_domain }};
+              server_name {{ domain }};
 
-              ssl_certificate /etc/letsencrypt/live/{{ full_domain }}/fullchain.pem;
-              ssl_certificate_key /etc/letsencrypt/live/{{ full_domain }}/privkey.pem;
+              ssl_certificate /etc/letsencrypt/live/{{ domain }}/fullchain.pem;
+              ssl_certificate_key /etc/letsencrypt/live/{{ domain }}/privkey.pem;
 
               location /static/ {
                   alias {{ static_dir }}/;
@@ -128,8 +152,8 @@
 
     - name: Enable Nginx site by creating symlink
       file:
-        src: "/etc/nginx/sites-available/{{ subdomain }}_masjidy"
-        dest: "/etc/nginx/sites-enabled/{{ subdomain }}_masjidy"
+        src: "/etc/nginx/sites-available/{{ container_name }}"
+        dest: "/etc/nginx/sites-enabled/{{ container_name }}"
         state: link
         force: yes
 
@@ -143,7 +167,7 @@
 
     - name: Add cron job to clean up expired images daily
       cron:
-        name: "Cleanup expired images for {{ subdomain }} container"
-        job: "docker exec {{ subdomain }}_masjidy python manage.py cleanup_expired_images >> /var/log/{{ subdomain }}_cleanup.log 2>&1"
+        name: "Cleanup expired images for {{ domain }} container"
+        job: "docker exec {{ container_name }} python manage.py cleanup_expired_images >> /var/log/{{ site_id }}_cleanup.log 2>&1"
         minute: "0"
         hour: "0"
