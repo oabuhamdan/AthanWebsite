@@ -20,6 +20,10 @@
     db_dir: "{{ data_root }}/databases"
     db_file: "{{ db_dir }}/{{ site_id }}.sqlite3"
     certbot_email: "admin@{{ domain }}"
+    certbot_webroot: /var/www/certbot
+    # Generated once and reused on every run, so admin sessions survive upgrades
+    # and the key never depends on the (changeable) admin password.
+    secret_file: "{{ data_root }}/{{ site_id }}/secret_key.txt"
 
   tasks:
     - name: Require a domain and credentials
@@ -74,6 +78,21 @@
         group: "1000"
         mode: '0644'
 
+    - name: List ports published by Docker containers
+      command: "docker ps --format '{{ '{{' }}.Names{{ '}}' }}|{{ '{{' }}.Ports{{ '}}' }}'"
+      register: docker_ports
+      changed_when: false
+
+    - name: Fail if app_port is already used by another container
+      assert:
+        that:
+          - >-
+            docker_ports.stdout_lines
+            | select('search', ':' ~ app_port ~ '->')
+            | reject('match', '^' ~ container_name ~ '[|]')
+            | list | length == 0
+        fail_msg: "app_port {{ app_port }} is already published by another container; pick a unique port per mosque."
+
     - name: Remove old Docker container if exists
       community.docker.docker_container:
         name: "{{ container_name }}"
@@ -90,7 +109,7 @@
           DJANGO_SUPERUSER_USERNAME: "{{ username }}"
           DJANGO_SUPERUSER_EMAIL: "{{ certbot_email }}"
           MASJID_NAME: "{{ masjid_name }}"
-          DJANGO_SECRET_KEY: "{{ (domain ~ password ~ 'masjid-secret') | hash('sha256') }}"
+          DJANGO_SECRET_KEY: "{{ lookup('ansible.builtin.password', secret_file, chars=['ascii_letters', 'digits'], length=50) }}"
           DJANGO_SUPERUSER_PASSWORD: "{{ password }}"
           DJANGO_SETTINGS_MODULE: "AthanWebsite.settings.production"
           ALLOWED_HOSTS: "{{ domain }}"
@@ -101,15 +120,21 @@
           - "{{ media_dir }}:/app/media"
           - "{{ db_file }}:/app/db.sqlite3"
 
-    - name: Obtain SSL certificate with certbot (standalone)
-      command: >
-        certbot certonly --nginx --non-interactive --agree-tos
-        --email {{ certbot_email }}
-        -d {{ domain }}
-      args:
-        creates: "/etc/letsencrypt/live/{{ domain }}/fullchain.pem"
+    - name: Check whether a certificate already exists for the domain
+      stat:
+        path: "/etc/letsencrypt/live/{{ domain }}/fullchain.pem"
+      register: cert_check
 
-    - name: Create Nginx configuration file
+    - name: Ensure the ACME webroot exists
+      file:
+        path: "{{ certbot_webroot }}"
+        state: directory
+        mode: '0755'
+
+    # Chicken-and-egg: the TLS server block references certificate files that do
+    # not exist yet, so nginx -t would fail. Start with an HTTP-only site that can
+    # answer the ACME challenge, get the certificate, then write the TLS config.
+    - name: Create HTTP-only Nginx site (used to obtain the certificate)
       copy:
         dest: "/etc/nginx/sites-available/{{ container_name }}"
         content: |
@@ -118,7 +143,55 @@
               server_name {{ domain }};
 
               location /.well-known/acme-challenge/ {
-                  root /var/www/certbot;
+                  root {{ certbot_webroot }};
+              }
+
+              location / {
+                  proxy_pass http://127.0.0.1:{{ app_port }};
+                  proxy_set_header Host $host;
+                  proxy_set_header X-Forwarded-Proto $scheme;
+              }
+          }
+      when: cert_check.stat.exists is false
+
+    - name: Enable HTTP-only site
+      file:
+        src: "/etc/nginx/sites-available/{{ container_name }}"
+        dest: "/etc/nginx/sites-enabled/{{ container_name }}"
+        state: link
+        force: yes
+      when: cert_check.stat.exists is false
+
+    - name: Test Nginx config (HTTP-only)
+      command: nginx -t
+      when: cert_check.stat.exists is false
+
+    - name: Reload Nginx (HTTP-only)
+      service:
+        name: nginx
+        state: reloaded
+      when: cert_check.stat.exists is false
+
+    - name: Obtain SSL certificate with certbot (webroot)
+      command: >
+        certbot certonly --webroot -w {{ certbot_webroot }}
+        --non-interactive --agree-tos
+        --email {{ certbot_email }}
+        --deploy-hook "systemctl reload nginx"
+        -d {{ domain }}
+      args:
+        creates: "/etc/letsencrypt/live/{{ domain }}/fullchain.pem"
+
+    - name: Create full Nginx configuration (HTTP redirect + TLS)
+      copy:
+        dest: "/etc/nginx/sites-available/{{ container_name }}"
+        content: |
+          server {
+              listen 80;
+              server_name {{ domain }};
+
+              location /.well-known/acme-challenge/ {
+                  root {{ certbot_webroot }};
               }
 
               location / {
@@ -132,6 +205,9 @@
 
               ssl_certificate /etc/letsencrypt/live/{{ domain }}/fullchain.pem;
               ssl_certificate_key /etc/letsencrypt/live/{{ domain }}/privkey.pem;
+
+              # Slideshow image uploads from the admin
+              client_max_body_size 20m;
 
               location /static/ {
                   alias {{ static_dir }}/;
