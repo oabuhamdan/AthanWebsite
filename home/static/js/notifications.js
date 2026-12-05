@@ -15,7 +15,7 @@ const NotificationManager = {
             if (timeUntilAthan > 0) {
                 setTimeout(() => {
                     tile.classList.add('current-prayer');
-                    if (prayer.playAthan === "True") {
+                    if (prayer.playAthan) {
                         this.showAthanNotification(prayer.name);
                     }
                 }, timeUntilAthan);
@@ -28,7 +28,7 @@ const NotificationManager = {
 
                 const timeUntilNotification = timeUntilIqamah - (30 * 1000);
 
-                if (prayer.playIqama === "True" && timeUntilNotification > 0) {
+                if (prayer.playIqama && timeUntilNotification > 0) {
                     setTimeout(() => {
                         this.showIqamahNotification(prayer.name);
                     }, timeUntilNotification);

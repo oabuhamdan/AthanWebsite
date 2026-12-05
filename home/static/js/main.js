@@ -1,6 +1,6 @@
 // Initialization
 async function initialize() {
-    ConfigManager.loadConfig();
+    await ConfigManager.loadConfig();
     await PrayerManager.fetchPrayerTimes();
     NotificationManager.schedulePrayersNotifications();
     TimeUtils.updateCurrentTime();

@@ -48,7 +48,7 @@ const TimeUtils = {
         const isFriday = now.getDay() === 5;
         
         CONFIG['prayers'].forEach(prayer => {
-            if (prayer.nextPrayer !== "True") return;
+            if (!prayer.nextPrayer) return;
             const athanTime = TimeUtils.createTimeDate(prayer.athanTime);
             const iqamaTime = TimeUtils.createTimeDate(prayer.iqamaTime);
             

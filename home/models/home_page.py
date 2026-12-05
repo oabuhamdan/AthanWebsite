@@ -5,6 +5,7 @@ from wagtail.fields import StreamField
 from wagtail.images.blocks import ImageChooserBlock
 from wagtail.embeds.blocks import EmbedBlock
 from wagtail.models import Page
+from wagtail.contrib.settings.models import BaseSiteSetting, register_setting
 
 
 # --- StreamField Block Definitions ---
@@ -118,3 +119,32 @@ class GeneralPage(Page):
     content_panels = Page.content_panels + [
         FieldPanel('body'),
     ]
+
+
+@register_setting(icon="home")
+class HomeSettings(BaseSiteSetting):
+    """Content of the public home page ('/')."""
+
+    body = StreamField([
+        ('rich_text', blocks.RichTextBlock(icon='pilcrow', label='Rich Text')),
+        ('image', ImageChooserBlock()),
+        ('banner', BannerBlock()),
+        ('announcement', AnnouncementBlock()),
+        ('gallery', GalleryBlock()),
+        ('video_embed', EmbedBlock(icon='media', label='Video Embed')),
+        ('call_to_action', CallToActionBlock()),
+        ('card_row', blocks.ListBlock(CardBlock(), icon='list-ul', label='Card Row')),
+        ('spacer', SpacerBlock()),
+        ('prayer_widget', PrayerWidgetBlock()),
+        ('raw_html', blocks.RawHTMLBlock(icon='code', label='Raw HTML')),
+    ], use_json_field=True, blank=True)
+
+    panels = [FieldPanel('body')]
+
+    class Meta:
+        verbose_name = "Home Page"
+        verbose_name_plural = "Home Page"
+
+    @property
+    def title(self):
+        return "Home"

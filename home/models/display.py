@@ -1,0 +1,88 @@
+from django.core.validators import MaxValueValidator, MinValueValidator
+from django.db import models
+from modelcluster.fields import ParentalKey
+from modelcluster.models import ClusterableModel
+from wagtail import blocks
+from wagtail.admin.panels import FieldPanel, FieldRowPanel, MultiFieldPanel, ObjectList, TabbedInterface
+from wagtail.contrib.settings.models import BaseSiteSetting, register_setting
+from wagtail.fields import StreamField
+from wagtail.images.blocks import ImageChooserBlock
+from wagtail.models import Orderable
+
+from home.panels import PrayersInlinePanel
+from .prayers import PrayerSettings
+
+DEFAULT_PRAYERS = ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"]
+
+
+class PrayerDisplay(PrayerSettings, Orderable):
+    setting = ParentalKey("home.DisplaySettings", on_delete=models.CASCADE, related_name="prayers")
+
+
+@register_setting(icon="desktop")
+class DisplaySettings(BaseSiteSetting, ClusterableModel):
+    """Everything that controls the /prayer-times/ screen (theme, prayers, ads, fonts)."""
+
+    template_choice = models.PositiveSmallIntegerField(
+        default=1, verbose_name="Theme",
+        choices=[(i, f"Style {i}") for i in range(1, 7)],
+    )
+    show_athan_popup = models.BooleanField(default=True)
+    show_iqama_popup = models.BooleanField(default=True)
+    show_jumaa_times = models.BooleanField(default=True)
+    show_ampm = models.BooleanField(default=False, verbose_name="12/24 hr format")
+
+    slideshow = StreamField([("image", ImageChooserBlock())], blank=True, use_json_field=True)
+    slideshow_speed = models.IntegerField(default=5, help_text="Seconds per slide")
+    ticker = StreamField([("text", blocks.TextBlock())], blank=True, use_json_field=True)
+    ticker_speed = models.IntegerField(default=50, help_text="Pixels per second")
+
+    font_multiplier_labels = models.FloatField(default=1.0, validators=[MinValueValidator(1.0), MaxValueValidator(10.0)])
+    font_multiplier_headers = models.FloatField(default=1.0, validators=[MinValueValidator(1.0), MaxValueValidator(10.0)])
+    font_multiplier_time_values = models.FloatField(default=1.0, validators=[MinValueValidator(1.0), MaxValueValidator(10.0)])
+    font_multiplier_footers = models.FloatField(default=1.0, validators=[MinValueValidator(1.0), MaxValueValidator(10.0)])
+
+    edit_handler = TabbedInterface([
+        ObjectList([
+            FieldPanel("template_choice"),
+            FieldRowPanel([
+                FieldPanel("show_ampm"),
+                FieldPanel("show_jumaa_times"),
+            ], heading="Clock & Jumu'ah"),
+            FieldRowPanel([
+                FieldPanel("show_athan_popup"),
+                FieldPanel("show_iqama_popup"),
+            ], heading="Popups"),
+        ], heading="Theme"),
+        ObjectList([
+            PrayersInlinePanel("prayers", min_num=1, allow_delete=False),
+        ], heading="Prayers"),
+        ObjectList([
+            FieldRowPanel([FieldPanel("slideshow_speed"), FieldPanel("ticker_speed")]),
+            FieldPanel("slideshow"),
+            FieldPanel("ticker"),
+        ], heading="Slideshow & Ticker"),
+        ObjectList([
+            FieldPanel("font_multiplier_labels"),
+            FieldPanel("font_multiplier_headers"),
+            FieldPanel("font_multiplier_time_values"),
+            FieldPanel("font_multiplier_footers"),
+        ], heading="Font Sizes"),
+    ])
+
+    class Meta:
+        verbose_name = "Prayer Times Screen"
+        verbose_name_plural = "Prayer Times Screen"
+
+    @property
+    def title(self):
+        return "Prayer Times"
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        if not self.prayers.exists():
+            for order, name in enumerate(DEFAULT_PRAYERS):
+                PrayerDisplay.objects.create(
+                    setting=self, name=name, label=name, sort_order=order,
+                    athan_label="Athan", iqama_label="Iqama",
+                )
