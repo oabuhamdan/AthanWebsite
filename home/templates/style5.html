@@ -61,12 +61,12 @@
             <span id="to-next-athan">0:00:00</span>
         </div>
 
-        {% if settings.home.JumaaSettings.jumaa_times.exists %}
+        {% if page.show_jumaa_times and settings.home.JumaaSettings.jumaa_times.exists %}
             <div class="footer-card jumaa">
                 {% for jumaa in settings.home.JumaaSettings.jumaa_times.all %}
                     <div class="time-container">
                         <div class="time-label">{{ jumaa.label }}</div>
-                        <div class="time-value">{% if page.show_ampm %}{{ jumaa.time|date:"g:i" }}{% else %}{{ jumaa.time|date:"H:i" }}{% endif %}</div>
+                        <div class="time-value">{% if page.show_ampm %}{{ jumaa.time|date:"g:i" }}{% if page.show_ampm_label %}<span class="ampm">{{ jumaa.time|date:"A" }}</span>{% endif %}{% else %}{{ jumaa.time|date:"H:i" }}{% endif %}</div>
                     </div>
                 {% endfor %}
             </div>

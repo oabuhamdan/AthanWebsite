@@ -1,5 +1,6 @@
 import datetime
 import os
+import tempfile
 from unittest import mock
 
 from django.core.management import call_command
@@ -8,6 +9,7 @@ from wagtail.models import Site
 
 from home.iqama import iqama_value
 from home.models import DisplaySettings, HomeSettings, IqamaSettings, MosqueSettings
+from home.models.settings import FajrIqamaDateRange
 
 
 @override_settings(STORAGES={
@@ -15,6 +17,16 @@ from home.models import DisplaySettings, HomeSettings, IqamaSettings, MosqueSett
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 })
 class SiteTestCase(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Never let a test write uploads into the real ./media folder.
+        super().setUpClass()
+        media = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(media.cleanup)
+        override = override_settings(MEDIA_ROOT=media.name)
+        override.enable()
+        cls.addClassCleanup(override.disable)
+
     def setUp(self):
         self.site = Site.objects.get(is_default_site=True)
 
@@ -262,7 +274,7 @@ class AdminSetupTests(SiteTestCase):
             self.assertEqual(response.status_code, 200, model)
 
 
-class InitSiteTests(TestCase):
+class InitSiteDefaultDbTests(TestCase):
     """init_site / Site resolution must work with only Wagtail's stock Welcome page."""
 
     def test_init_site_on_default_wagtail_db(self):
@@ -346,3 +358,347 @@ class SlideshowCleanupTests(SiteTestCase):
         display.show_ampm = True
         display.save()
         self.assertTrue(CustomImage.objects.filter(pk=a.pk).exists())
+
+
+class JsTimeLogicTests(TestCase):
+    """Runs the real time_utils.js under node (skipped when node is not installed)."""
+
+    @classmethod
+    def setUpClass(cls):
+        import shutil
+        import subprocess
+        import json
+        super().setUpClass()
+        cls.out = None
+        node = shutil.which("node")
+        if node:
+            harness = os.path.join(os.path.dirname(__file__), "tests_js", "time_utils_harness.js")
+            cls.out = json.loads(subprocess.run([node, harness], capture_output=True, text=True, check=True).stdout)
+
+    def setUp(self):
+        if self.out is None:
+            self.skipTest("node is not installed")
+
+    def test_countdown_label_follows_target(self):
+        before, between, after = (self.out[k] for k in ("beforeAthan", "betweenAthanIqama", "afterIqama"))
+        self.assertEqual((before["label"], before["featuredLabel"]), ("Next Athan", "Athan in:"))
+        self.assertEqual((between["label"], between["featuredLabel"]), ("Next Iqama", "Iqama in:"))
+        self.assertEqual(between["countdown"], "00:10:00")  # counts down to the iqama, matching the label
+        self.assertEqual((after["label"], after["featuredLabel"]), ("Next Athan", "Athan in:"))
+        self.assertEqual(after["countdown"], "07:20:00")  # counts down to the next athan
+
+    def test_clock_12_24_and_ampm_label(self):
+        self.assertEqual(self.out["afternoon12"]["clock"], '01:05:09<span class="ampm">PM</span>')
+        self.assertEqual(self.out["afternoon12NoLabel"]["clock"], "01:05:09")
+        self.assertEqual(self.out["afternoon12NoLabel"]["athan12"], "1:05")
+        self.assertEqual(self.out["afternoon24"]["clock"], "13:05:09")
+        self.assertEqual(self.out["afternoon24"]["athan24"], "13:05")
+
+
+class CountdownMarkupTests(SiteTestCase):
+    def test_every_theme_has_a_countdown_label_and_timer(self):
+        display = DisplaySettings.for_site(self.site)
+        for style in range(1, 7):
+            display.template_choice = style
+            display.save()
+            html = self.client.get("/prayer-times/").content.decode()
+            self.assertTrue("countdown-label" in html and ("to-next-athan" in html), style)
+            if style in (1, 3, 5):
+                self.assertIn('id="countdown-label"', html, style)
+                self.assertIn('id="to-next-athan"', html, style)
+            else:
+                self.assertIn("countdown-label-featured", html, style)
+                self.assertIn("to-next-athan-featured", html, style)
+
+
+class JumaaToggleTests(SiteTestCase):
+    def test_every_theme_honours_show_jumaa_times(self):
+        call_command("init_site")
+        for style in range(1, 7):
+            display = DisplaySettings.for_site(self.site)
+            display.template_choice = style
+            display.show_ampm = True
+            for shown in (True, False):
+                display.show_jumaa_times = shown
+                display.save()
+                html = self.client.get("/prayer-times/").content.decode()
+                self.assertEqual("Jumu" in html and "1:00" in html.replace(" ", ""), shown, (style, shown))
+
+    def test_ampm_label_toggle_applies_to_jumaa(self):
+        call_command("init_site")
+        display = DisplaySettings.for_site(self.site)
+        display.show_ampm = True
+        for style in range(1, 7):
+            display.template_choice = style
+            display.show_ampm_label = True
+            display.save()
+            self.assertIn('<span class="ampm">PM</span>', self.client.get("/prayer-times/").content.decode(), style)
+            display.show_ampm_label = False
+            display.save()
+            html = self.client.get("/prayer-times/").content.decode()
+            self.assertNotIn('<span class="ampm">PM</span>', html, style)
+
+
+class TickerTests(SiteTestCase):
+    def test_ticker_only_rendered_with_items(self):
+        display = DisplaySettings.for_site(self.site)
+        for style in (2, 4, 6):
+            display.template_choice = style
+            display.ticker = []
+            display.save()
+            html = self.client.get("/prayer-times/").content.decode()
+            self.assertNotIn("news-ticker", html, style)
+            self.assertNotIn("ticker-content", html, style)
+            display.ticker = [("text", "Hello ticker message")]
+            display.save()
+            html = self.client.get("/prayer-times/").content.decode()
+            self.assertIn("Hello ticker message", html, style)
+
+
+class ImageExpiryTests(SiteTestCase):
+    def make_image(self, title, days, age_days):
+        from wagtail.images.tests.utils import get_test_image_file
+        from home.models import CustomImage
+        image = CustomImage.objects.create(title=title, file=get_test_image_file(), expiry_days=days)
+        CustomImage.objects.filter(pk=image.pk).update(
+            created_at=image.created_at - datetime.timedelta(days=age_days))
+        return CustomImage.objects.get(pk=image.pk)
+
+    def test_expiry_validator_is_1_to_365(self):
+        from django.core.exceptions import ValidationError
+        from home.models import CustomImage
+        field = CustomImage._meta.get_field("expiry_days")
+        for bad in (-1, 0, 366):
+            with self.assertRaises(ValidationError, msg=bad):
+                field.run_validators(bad)
+        for good in (1, 30, 365):
+            field.run_validators(good)
+
+    def test_title_defaults_to_file_name_and_form_has_only_file_and_expiry(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from wagtail.images.forms import get_image_form
+        from wagtail.images.tests.utils import get_test_image_file
+        from home.models import CustomImage
+        self.assertEqual(CustomImage.admin_form_fields, ("file", "expiry_days"))
+        form_class = get_image_form(CustomImage)
+        self.assertEqual(set(form_class.base_fields) - {"collection"}, {"file", "expiry_days"})  # collection is hidden unless several exist
+        self.assertTrue(form_class.base_fields["expiry_days"].required)
+        upload = SimpleUploadedFile("minaret.png", get_test_image_file().file.getvalue(), content_type="image/png")
+        form = form_class({"expiry_days": 10}, {"file": upload})
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.save().title, "minaret.png")
+        missing = form_class({}, {"file": SimpleUploadedFile("a.png", get_test_image_file().file.getvalue(), content_type="image/png")})
+        self.assertFalse(missing.is_valid())  # expiry is mandatory
+        self.assertIn("expiry_days", missing.errors)
+
+    def test_admin_multiple_upload_sets_title_and_expiry(self):
+        from django.contrib.auth import get_user_model
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from django.urls import reverse
+        from wagtail.images.tests.utils import get_test_image_file
+        from home.models import CustomImage
+        get_user_model().objects.create_superuser("root", "r@example.com", "pw")
+        self.client.login(username="root", password="pw")
+        upload = SimpleUploadedFile("mosque-door.png", get_test_image_file().file.getvalue(), content_type="image/png")
+        response = self.client.post(reverse("wagtailimages:add_multiple"), {"files[]": upload}, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+        self.assertEqual(response.status_code, 200, response.content)
+        data = response.json()
+        self.assertTrue(data["success"])
+        # step 2 of the uploader: the only thing asked is the expiry
+        import re
+        names = set(re.findall(r'name="(?:uploaded-image-\d+-)?([a-z_]+)"', data["form"])) - {"csrfmiddlewaretoken"}
+        self.assertEqual(names, {"expiry_days"})
+        for gone in ("tags", "description", "title"):
+            self.assertNotIn(gone, names)
+        url = reverse("wagtailimages:create_multiple_from_uploaded_image", args=(data["uploaded_file_id"],))
+        bad = self.client.post(url, {"uploaded-image-%d-expiry_days" % data["uploaded_file_id"]: ""},
+                               HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+        self.assertFalse(bad.json()["success"])  # expiry is mandatory
+        self.assertEqual(CustomImage.objects.count(), 0)
+        ok = self.client.post(url, {"uploaded-image-%d-expiry_days" % data["uploaded_file_id"]: "45"},
+                              HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+        self.assertTrue(ok.json()["success"], ok.json())
+        image = CustomImage.objects.get()
+        self.assertEqual(image.expiry_days, 45)
+        # title is the file name (storage may add a short suffix if the name is already taken)
+        self.assertTrue(image.title.startswith("mosque-door") and image.title.endswith(".png"), image.title)
+        self.assertEqual(image.title, os.path.basename(image.file.name))
+        image.delete()
+
+    def test_expired_image_not_in_api_and_not_in_screen(self):
+        old = self.make_image("old", 5, 10)
+        fresh = self.make_image("fresh", 5, 1)
+        self.assertTrue(old.is_expired)
+        self.assertFalse(fresh.is_expired)
+        display = DisplaySettings.for_site(self.site)
+        display.slideshow = [("image", old), ("image", fresh)]
+        display.save()
+        slides = self.client.get("/api/config/").json()["ads"]["slideshow"]
+        self.assertEqual(len(slides), 1)
+        for style in (2, 4, 6):
+            display.template_choice = style
+            display.save()
+            html = self.client.get("/prayer-times/").content.decode()
+            self.assertEqual(html.count('class="slideshow-image"'), 1, style)
+
+    def test_cleanup_command_deletes_expired_files_only(self):
+        from home.models import CustomImage
+        old = self.make_image("old", 5, 10)
+        fresh = self.make_image("fresh", 5, 1)
+        forever = self.make_image("legacy-forever", -1, 1000)
+        old_path = old.file.path
+        fresh_path = fresh.file.path
+        self.assertTrue(os.path.exists(old_path))
+        try:
+            call_command("cleanup_expired_images")
+            self.assertFalse(CustomImage.objects.filter(pk=old.pk).exists())
+            self.assertFalse(os.path.exists(old_path))
+            self.assertTrue(CustomImage.objects.filter(pk=fresh.pk).exists())
+            self.assertTrue(os.path.exists(fresh_path))
+            self.assertTrue(CustomImage.objects.filter(pk=forever.pk).exists())
+        finally:
+            for image in CustomImage.objects.all():
+                image.delete()
+
+
+class IqamaCsvTests(SiteTestCase):
+    HEADER = "prayer,from,to,time\n"
+
+    def upload(self, text):
+        from django.core.files.base import ContentFile
+        s = IqamaSettings.for_site(self.site)
+        s.csv_upload.save("ranges.csv", ContentFile(text.encode()), save=False)
+        s.save()
+        return IqamaSettings.objects.get(pk=s.pk)
+
+    def test_import_maps_codes_to_prayers(self):
+        s = self.upload(self.HEADER + "1,01-01-2026,31-01-2026,06:15\n2,01-01-2026,31-01-2026,13:30\n"
+                        "3,01-01-2026,31-01-2026,16:45\n4,01-01-2026,31-01-2026,17:30\n5,01-01-2026,31-01-2026,19:30\n")
+        got = {k: getattr(s, f"{k}_date_ranges").get() for k in ("fajr", "dhuhr", "asr", "maghrib", "isha")}
+        self.assertEqual(got["fajr"].time, datetime.time(6, 15))
+        self.assertEqual(got["isha"].time, datetime.time(19, 30))
+        self.assertEqual(got["fajr"].start_date, datetime.date(2026, 1, 1))
+        self.assertEqual(got["fajr"].end_date, datetime.date(2026, 1, 31))
+        self.assertEqual(got["dhuhr"].time, datetime.time(13, 30))
+        self.assertEqual(got["asr"].time, datetime.time(16, 45))
+        self.assertEqual(got["maghrib"].time, datetime.time(17, 30))
+        self.assertFalse(s.csv_upload)  # the uploaded file is consumed
+
+    def test_import_replaces_existing_ranges_and_range_wins(self):
+        s = IqamaSettings.for_site(self.site)
+        s.fajr_iqama_time = datetime.time(6, 0)
+        s.save()
+        FajrIqamaDateRange.objects.create(setting=s, start_date=datetime.date(2026, 5, 1),
+                                          end_date=datetime.date(2026, 5, 2), time=datetime.time(4, 0))
+        s = self.upload(self.HEADER + "1,01-01-2026,31-01-2026,06:15\n")
+        self.assertEqual(s.fajr_date_ranges.count(), 1)
+        self.assertEqual(iqama_value(s, "Fajr", datetime.date(2026, 1, 5)), "06:15")
+        self.assertEqual(iqama_value(s, "Fajr", datetime.date(2026, 2, 5)), "06:00")  # falls back to fixed time
+
+    def test_parser_collects_per_row_errors(self):
+        from home.iqama_csv import parse_iqama_csv
+        rows, errors = parse_iqama_csv(
+            "Prayer, From, To, Time\n1,01-01-2026,31-01-2026,06:15\n9,01-01-2026,31-01-2026,06:15\n"
+            "2,32-01-2026,31-01-2026,13:00\n3,05-01-2026,01-01-2026,16:00\n4,01-01-2026,02-01-2026,25:99\n\n"
+            "5,01-01-2026,31-01-2026,19:30\n")
+        self.assertEqual([r[0] for r in rows], ["fajr", "isha"])
+        self.assertEqual(len(errors), 4)
+        self.assertTrue(errors[0].startswith("Line 3"))
+        _, errors = parse_iqama_csv("a,b,c\n1,2,3\n")
+        self.assertEqual(len(errors), 1)
+        self.assertIn("prayer,from,to,time", errors[0])
+
+    def test_bad_file_does_not_crash_or_wipe_existing_ranges(self):
+        s = IqamaSettings.for_site(self.site)
+        FajrIqamaDateRange.objects.create(setting=s, start_date=datetime.date(2026, 5, 1),
+                                          end_date=datetime.date(2026, 5, 2), time=datetime.time(4, 0))
+        s = self.upload(self.HEADER + "1,not-a-date,31-01-2026,06:15\n")
+        self.assertEqual(s.fajr_date_ranges.count(), 1)
+
+    def test_admin_form_shows_row_errors(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from django.forms import modelform_factory
+        s = IqamaSettings.for_site(self.site)
+        form_class = modelform_factory(IqamaSettings, fields=["csv_upload"])
+        bad = SimpleUploadedFile("r.csv", (self.HEADER + "1,01-01-2026,31-01-2026,06:15\n7,01-01-2026,31-01-2026,06:15\n").encode())
+        form = form_class({}, {"csv_upload": bad}, instance=s)
+        self.assertFalse(form.is_valid())
+        self.assertIn("Line 3", " ".join(form.errors["csv_upload"]))
+        good = SimpleUploadedFile("r.csv", (self.HEADER + "1,01-01-2026,31-01-2026,06:15\n").encode())
+        self.assertTrue(form_class({}, {"csv_upload": good}, instance=s).is_valid())
+
+    def test_template_download_and_link(self):
+        response = self.client.get("/iqama-template.csv")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.content.decode().startswith("prayer,from,to,time"))
+        self.assertIn("attachment", response["Content-Disposition"])
+        from home.iqama_csv import TEMPLATE_CSV, parse_iqama_csv
+        rows, errors = parse_iqama_csv(TEMPLATE_CSV)
+        self.assertEqual((len(rows), errors), (2, []))
+        from django.contrib.auth import get_user_model
+        get_user_model().objects.create_superuser("root", "r@example.com", "pw")
+        self.client.login(username="root", password="pw")
+        page = self.client.get(f"/admin/settings/home/iqamasettings/{self.site.pk}/")
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, 'href="/iqama-template.csv"')
+
+    def test_priority_all_prayers_and_boundaries(self):
+        s = IqamaSettings.for_site(self.site)
+        s.isha_date_ranges.create(start_date=datetime.date(2026, 1, 1), end_date=datetime.date(2026, 1, 10),
+                                  time=datetime.time(20, 0))
+        self.assertEqual(iqama_value(s, "Isha", datetime.date(2026, 1, 1)), "20:00")
+        self.assertEqual(iqama_value(s, "Isha", datetime.date(2026, 1, 10)), "20:00")
+        self.assertEqual(iqama_value(s, "Isha", datetime.date(2026, 1, 11)), s.isha_iqama_after)
+
+
+class IqamaCsvEdgeCaseTests(TestCase):
+    def test_semicolon_bom_crlf_seconds_and_blank_lines(self):
+        from home.iqama_csv import parse_iqama_csv
+        rows, errors = parse_iqama_csv(b"\xef\xbb\xbfprayer;from;to;time\r\n\r\n1;01-01-2026;31-01-2026;6:05\r\n5;01/02/2026;28/02/2026;19:30:00\r\n")
+        self.assertEqual(errors, [])
+        self.assertEqual([r[3] for r in rows], [datetime.time(6, 5), datetime.time(19, 30)])
+
+    def test_unreadable_and_empty_files_give_errors_not_exceptions(self):
+        from home.iqama_csv import parse_iqama_csv
+        for raw in (b"prayer,from,to,time\n", b"", b"\xff\xfe\x00bad", b"prayer,from,to,time\n1," + b"x" * 200000 + b",a,b\n"):
+            rows, errors = parse_iqama_csv(raw)
+            self.assertEqual(rows, [], raw[:20])
+            self.assertTrue(errors, raw[:20])
+
+
+class IqamaCsvAdminPostTests(SiteTestCase):
+    """The real admin edit form: a bad file is rejected, a good file replaces the ranges."""
+
+    def post(self, upload):
+        import re
+        url = f"/admin/settings/home/iqamasettings/{self.site.pk}/"
+        html = self.client.get(url).content.decode()
+        data = {}
+        for tag in re.findall(r"<input[^>]*>", html):
+            name = re.search(r'name="([^"]+)"', tag)
+            value = re.search(r'value="([^"]*)"', tag)
+            if name and "file" not in tag and "checkbox" not in tag:
+                data[name.group(1)] = value.group(1) if value else ""
+        return self.client.post(url, {**data, "csv_upload": upload})
+
+    def test_bad_then_good_file(self):
+        from django.conf import settings
+        from django.contrib.auth import get_user_model
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        get_user_model().objects.create_superuser("root", "r@example.com", "pw")
+        self.client.login(username="root", password="pw")
+        setting = IqamaSettings.for_site(self.site)
+        FajrIqamaDateRange.objects.create(setting=setting, start_date=datetime.date(2026, 5, 1),
+                                          end_date=datetime.date(2026, 5, 2), time=datetime.time(4, 0))
+        bad = self.post(SimpleUploadedFile("r.csv", b"prayer,from,to,time\n9,01-01-2026,31-01-2026,06:15\n"))
+        self.assertEqual(bad.status_code, 200)  # form redisplayed with the error
+        self.assertContains(bad, "Line 2")
+        self.assertEqual([r.time for r in FajrIqamaDateRange.objects.all()], [datetime.time(4, 0)])
+        good = self.post(SimpleUploadedFile("r.csv", b"prayer,from,to,time\n1,01-01-2026,31-01-2026,06:15\n5,01-01-2026,31-01-2026,19:30\n"))
+        self.assertEqual(good.status_code, 302)
+        setting = IqamaSettings.objects.get(pk=setting.pk)
+        self.assertEqual([r.time for r in setting.fajr_date_ranges.all()], [datetime.time(6, 15)])
+        self.assertEqual(setting.isha_date_ranges.count(), 1)
+        self.assertFalse(setting.csv_upload)
+        csv_dir = os.path.join(settings.MEDIA_ROOT, "csvs")
+        self.assertEqual(os.listdir(csv_dir) if os.path.isdir(csv_dir) else [], [])  # uploaded file removed

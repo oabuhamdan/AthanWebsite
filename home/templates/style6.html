@@ -59,7 +59,7 @@
                 {% for jumaa in settings.home.JumaaSettings.jumaa_times.all %}
                 <div class="time-container">
                     <span class="time-label">{{ jumaa.label }}</span>
-                    <span class="time-value">{% if page.show_ampm %}{{ jumaa.time|date:"g:i" }}{% else %}{{ jumaa.time|date:"H:i" }}{% endif %}</span>
+                    <span class="time-value">{% if page.show_ampm %}{{ jumaa.time|date:"g:i" }}{% if page.show_ampm_label %}<span class="ampm">{{ jumaa.time|date:"A" }}</span>{% endif %}{% else %}{{ jumaa.time|date:"H:i" }}{% endif %}</span>
                 </div>
                 {% endfor %}
             </div>
@@ -67,7 +67,7 @@
         {% endif %}
 
         <div class="prayer-card countdown-card" id="countdown-card">
-            <div class="prayer-card-header countdown-label-featured">Next Athan</div>
+            <div class="prayer-card-header countdown-label-featured">Athan in:</div>
             <div class="prayer-card-content" style="justify-content: center; padding: 2vmin;">
                 <div class="time-container" style="text-align: center;">
                     <span class="time-value to-next-athan-featured" style="font-weight: 800; letter-spacing: -0.03em;">--:--:--</span>

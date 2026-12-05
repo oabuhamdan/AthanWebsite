@@ -1,5 +1,15 @@
-from django.db import models
-from wagtail.admin.panels import FieldPanel, FieldRowPanel, MultiFieldPanel, TabbedInterface, ObjectList, InlinePanel
+import logging
+
+from django.core.exceptions import ValidationError
+from django.db import models, transaction
+from django.urls import reverse_lazy
+from django.utils.functional import lazy
+from django.utils.html import format_html
+
+from home.iqama_csv import parse_iqama_csv
+
+logger = logging.getLogger(__name__)
+from wagtail.admin.panels import HelpPanel, FieldPanel, FieldRowPanel, MultiFieldPanel, TabbedInterface, ObjectList, InlinePanel
 from wagtail.contrib.settings.models import BaseSiteSetting, register_setting
 from wagtail.models import Orderable
 from modelcluster.fields import ParentalKey
@@ -246,6 +256,20 @@ class IshaIqamaDateRange(Orderable):
     end_date = models.DateField()
     time = models.TimeField()
 
+def _csv_help_html():
+    return format_html(
+        "<p>Add a different iqama time for a period of dates (for example winter or Ramadan). "
+        "These take priority over the fixed time and the minutes-after-athan on the first tab.</p>"
+        "<p>To add many at once, upload a CSV file with the columns <code>prayer,from,to,time</code> "
+        "(prayer: 1=Fajr, 2=Dhuhr, 3=Asr, 4=Maghrib, 5=Isha; dates DD-MM-YYYY; time HH:MM). "
+        '<a href="{}" download>Download the CSV template</a>.</p>',
+        reverse_lazy("iqama_csv_template"),
+    )
+
+
+_csv_help = lazy(_csv_help_html, str)
+
+
 @register_setting
 class IqamaSettings(ClusterableModel, BaseSiteSetting):
     fajr_iqama_time = models.TimeField(null=True, blank=True, verbose_name="Fajr iqama at (fixed time)", help_text="Optional. If set, this exact time is used instead of \'minutes after athan\'.")
@@ -261,7 +285,7 @@ class IqamaSettings(ClusterableModel, BaseSiteSetting):
     sunrise_iqama_after = models.PositiveSmallIntegerField(null=True, blank=True, default=15,
                                                            verbose_name="Ishraq (minutes after sunrise)")
 
-    csv_upload = models.FileField(upload_to='csvs/', null=True, blank=True, verbose_name="Import from CSV file", help_text="Optional. Upload a CSV with columns prayer (1=Fajr ... 5=Isha), from, to (DD-MM-YYYY) and time (HH:MM). This replaces all date ranges below.")
+    csv_upload = models.FileField(upload_to='csvs/', null=True, blank=True, verbose_name="Import from CSV file", help_text="Optional. Upload a CSV with columns prayer (1=Fajr ... 5=Isha), from, to (DD-MM-YYYY) and time (HH:MM). Every line must be valid or nothing is imported. This replaces all date ranges below.")
 
     panels = [
         FieldRowPanel([
@@ -290,6 +314,7 @@ class IqamaSettings(ClusterableModel, BaseSiteSetting):
     edit_handler = TabbedInterface([
         ObjectList(panels, heading='Everyday Times'),
         ObjectList([
+            HelpPanel(content=_csv_help()),
             FieldPanel('csv_upload'),
             InlinePanel('fajr_date_ranges', label="Fajr date range", heading="Fajr date ranges"),
             InlinePanel('dhuhr_date_ranges', label="Dhuhr date range", heading="Dhuhr date ranges"),
@@ -303,39 +328,56 @@ class IqamaSettings(ClusterableModel, BaseSiteSetting):
         verbose_name = "Prayer Times & Iqama"
         verbose_name_plural = "Prayer Times & Iqama"
 
+    RANGE_MODELS = {
+        "fajr": FajrIqamaDateRange, "dhuhr": DhuhrIqamaDateRange, "asr": AsrIqamaDateRange,
+        "maghrib": MaghribIqamaDateRange, "isha": IshaIqamaDateRange,
+    }
+
+    def _read_csv_upload(self):
+        if self.csv_upload._committed:  # already stored: open it from storage
+            self.csv_upload.open("rb")
+            try:
+                return self.csv_upload.read()
+            finally:
+                self.csv_upload.close()
+        # Fresh upload (in memory / temp file): read it but keep it open for the storage save.
+        upload = self.csv_upload.file
+        upload.seek(0)
+        content = upload.read()
+        upload.seek(0)
+        return content
+
+    def clean(self):
+        """Reject a bad CSV with a readable message instead of silently ignoring it."""
+        super().clean()
+        self._csv_rows = None
+        if self.csv_upload and not self.csv_upload._committed:
+            rows, errors = parse_iqama_csv(self._read_csv_upload())
+            if errors:
+                shown = errors[:8]
+                if len(errors) > 8:
+                    shown.append("...and %d more problem(s)." % (len(errors) - 8))
+                raise ValidationError({"csv_upload": shown})
+            self._csv_rows = rows
+
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
-        if self.csv_upload:
-            import csv
-            from datetime import datetime
-            try:
-                self.csv_upload.open('r')
-                content = self.csv_upload.read().decode('utf-8').splitlines()
-                reader = csv.DictReader(content)
-                
-                self.fajr_date_ranges.all().delete()
-                self.dhuhr_date_ranges.all().delete()
-                self.asr_date_ranges.all().delete()
-                self.maghrib_date_ranges.all().delete()
-                self.isha_date_ranges.all().delete()
-
-                for row in reader:
-                    prayer_code = int(row['prayer'].strip())
-                    start_date = datetime.strptime(row['from'].strip(), '%d-%m-%Y').date()
-                    end_date = datetime.strptime(row['to'].strip(), '%d-%m-%Y').date()
-                    time_val = datetime.strptime(row['time'].strip(), '%H:%M').time()
-
-                    if prayer_code == 1:
-                        self.fajr_date_ranges.create(start_date=start_date, end_date=end_date, time=time_val)
-                    elif prayer_code == 2:
-                        self.dhuhr_date_ranges.create(start_date=start_date, end_date=end_date, time=time_val)
-                    elif prayer_code == 3:
-                        self.asr_date_ranges.create(start_date=start_date, end_date=end_date, time=time_val)
-                    elif prayer_code == 4:
-                        self.maghrib_date_ranges.create(start_date=start_date, end_date=end_date, time=time_val)
-                    elif prayer_code == 5:
-                        self.isha_date_ranges.create(start_date=start_date, end_date=end_date, time=time_val)
-            except Exception as e:
-                print("Error parsing CSV:", e)
-            finally:
-                self.csv_upload.delete(save=False)
+        if not self.csv_upload:
+            return
+        rows = getattr(self, "_csv_rows", None)
+        try:
+            if rows is None:  # saved from code, not through the admin form
+                rows, errors = parse_iqama_csv(self._read_csv_upload())
+                if errors:
+                    logger.warning("Iqama CSV not imported: %s", "; ".join(errors))
+                    rows = None
+            if rows is not None:
+                with transaction.atomic():
+                    for model in self.RANGE_MODELS.values():
+                        model.objects.filter(setting=self).delete()
+                    for key, start, end, time in rows:
+                        self.RANGE_MODELS[key].objects.create(setting=self, start_date=start, end_date=end, time=time)
+        finally:
+            self._csv_rows = None
+            self.csv_upload.delete(save=False)
+            type(self).objects.filter(pk=self.pk).update(csv_upload="")

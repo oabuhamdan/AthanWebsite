@@ -1,9 +1,10 @@
-from django.http import Http404, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 from wagtail.models import Site
 
 from home.iqama import iqama_value
+from home.iqama_csv import TEMPLATE_CSV
 from home.models import DisplaySettings, HomeSettings, IqamaSettings, JumaaSettings, MosqueSettings
 
 
@@ -113,3 +114,10 @@ def config_api(request):
         ],
     }
     return JsonResponse(data)
+
+
+def iqama_csv_template(request):
+    """Example CSV the admin can fill in and upload under Prayer Times & Iqama."""
+    response = HttpResponse(TEMPLATE_CSV, content_type="text/csv")
+    response["Content-Disposition"] = 'attachment; filename="iqama-date-ranges.csv"'
+    return response
