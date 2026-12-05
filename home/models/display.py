@@ -24,25 +24,25 @@ class DisplaySettings(BaseSiteSetting, ClusterableModel):
     """Everything that controls the /prayer-times/ screen (theme, prayers, ads, fonts)."""
 
     template_choice = models.PositiveSmallIntegerField(
-        default=1, verbose_name="Theme",
+        default=1, verbose_name="Screen style",
         choices=[(i, f"Style {i}") for i in range(1, 7)],
     )
-    show_athan_popup = models.BooleanField(default=True)
-    show_iqama_popup = models.BooleanField(default=True)
-    show_jumaa_times = models.BooleanField(default=True)
-    show_ampm = models.BooleanField(default=False, verbose_name="12/24 hr format")
-    show_ampm_label = models.BooleanField(default=True, verbose_name="Show AM/PM label")
+    show_athan_popup = models.BooleanField(default=True, verbose_name="Show athan pop-up", help_text="Show a full-screen message when the athan time arrives.")
+    show_iqama_popup = models.BooleanField(default=True, verbose_name="Show iqama pop-up", help_text="Show a full-screen message when the iqama time arrives.")
+    show_jumaa_times = models.BooleanField(default=True, verbose_name="Show Jumu'ah times", help_text="Show the Jumu'ah times on the screen.")
+    show_ampm = models.BooleanField(default=False, verbose_name="Use 12-hour clock", help_text="Untick for the 24-hour clock.")
+    show_ampm_label = models.BooleanField(default=True, verbose_name="Show AM/PM", help_text="Only applies to the 12-hour clock.")
 
-    slideshow = StreamField([("image", ImageChooserBlock())], blank=True, use_json_field=True)
-    slideshow_speed = models.IntegerField(default=5, help_text="Seconds per slide")
-    ticker = StreamField([("text", blocks.TextBlock())], blank=True, use_json_field=True)
-    ticker_speed = models.IntegerField(default=50, help_text="Pixels per second")
+    slideshow = StreamField([("image", ImageChooserBlock())], blank=True, use_json_field=True, verbose_name="Slideshow images", help_text="Photos or announcements shown on the screen. Upload them under Images first.")
+    slideshow_speed = models.IntegerField(default=5, verbose_name="Seconds per slide", help_text="How long each slideshow image is shown.")
+    ticker = StreamField([("text", blocks.TextBlock())], blank=True, use_json_field=True, verbose_name="Scrolling messages", help_text="Messages that scroll along the bottom of the screen. Leave empty to hide the ticker.")
+    ticker_speed = models.IntegerField(default=50, verbose_name="Scroll speed", help_text="Higher is faster.")
 
-    font_multiplier_labels = models.FloatField(default=1.0, validators=[MinValueValidator(1.0), MaxValueValidator(10.0)])
-    font_multiplier_headers = models.FloatField(default=1.0, validators=[MinValueValidator(1.0), MaxValueValidator(10.0)])
-    font_multiplier_time_values = models.FloatField(default=1.0, validators=[MinValueValidator(1.0), MaxValueValidator(10.0)])
-    font_multiplier_footers = models.FloatField(default=1.0, validators=[MinValueValidator(1.0), MaxValueValidator(10.0)])
-    font_multiplier_ticker = models.FloatField(default=1.0, validators=[MinValueValidator(1.0), MaxValueValidator(10.0)])
+    font_multiplier_labels = models.FloatField(default=1.0, verbose_name="Prayer names size", help_text="1 = normal, 2 = twice as big (max 10).", validators=[MinValueValidator(1.0), MaxValueValidator(10.0)])
+    font_multiplier_headers = models.FloatField(default=1.0, verbose_name="Headings size", help_text="1 = normal, 2 = twice as big (max 10).", validators=[MinValueValidator(1.0), MaxValueValidator(10.0)])
+    font_multiplier_time_values = models.FloatField(default=1.0, verbose_name="Prayer times size", help_text="1 = normal, 2 = twice as big (max 10).", validators=[MinValueValidator(1.0), MaxValueValidator(10.0)])
+    font_multiplier_footers = models.FloatField(default=1.0, verbose_name="Footer size", help_text="1 = normal, 2 = twice as big (max 10).", validators=[MinValueValidator(1.0), MaxValueValidator(10.0)])
+    font_multiplier_ticker = models.FloatField(default=1.0, verbose_name="Scrolling message size", help_text="1 = normal, 2 = twice as big (max 10).", validators=[MinValueValidator(1.0), MaxValueValidator(10.0)])
 
     edit_handler = TabbedInterface([
         ObjectList([
@@ -51,12 +51,12 @@ class DisplaySettings(BaseSiteSetting, ClusterableModel):
                 FieldPanel("show_ampm"),
                 FieldPanel("show_ampm_label"),
                 FieldPanel("show_jumaa_times"),
-            ], heading="Clock & Jumu'ah"),
+            ], heading="Clock and Jumu'ah"),
             FieldRowPanel([
                 FieldPanel("show_athan_popup"),
                 FieldPanel("show_iqama_popup"),
-            ], heading="Popups"),
-        ], heading="Theme"),
+            ], heading="Pop-ups"),
+        ], heading="Style & Clock"),
         ObjectList([
             PrayersInlinePanel("prayers", min_num=1, allow_delete=False),
         ], heading="Prayers"),
@@ -64,19 +64,19 @@ class DisplaySettings(BaseSiteSetting, ClusterableModel):
             FieldRowPanel([FieldPanel("slideshow_speed"), FieldPanel("ticker_speed")]),
             FieldPanel("slideshow"),
             FieldPanel("ticker"),
-        ], heading="Slideshow & Ticker"),
+        ], heading="Slideshow & Messages"),
         ObjectList([
             FieldPanel("font_multiplier_labels"),
             FieldPanel("font_multiplier_headers"),
             FieldPanel("font_multiplier_time_values"),
             FieldPanel("font_multiplier_footers"),
             FieldPanel("font_multiplier_ticker"),
-        ], heading="Font Sizes"),
+        ], heading="Text Sizes"),
     ])
 
     class Meta:
-        verbose_name = "Prayer Times Screen"
-        verbose_name_plural = "Prayer Times Screen"
+        verbose_name = "Screen Display"
+        verbose_name_plural = "Screen Display"
 
     @property
     def title(self):

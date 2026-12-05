@@ -137,7 +137,8 @@ class HomeSettings(BaseSiteSetting):
         ('spacer', SpacerBlock()),
         ('prayer_widget', PrayerWidgetBlock()),
         ('raw_html', blocks.RawHTMLBlock(icon='code', label='Raw HTML')),
-    ], use_json_field=True, blank=True)
+    ], use_json_field=True, blank=True, verbose_name="Page content",
+        help_text="Build the home page by adding blocks: announcements, banners, text, images, the prayer times widget...")
 
     panels = [FieldPanel('body')]
 

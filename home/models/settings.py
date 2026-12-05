@@ -8,9 +8,9 @@ from colorfield.fields import ColorField
 
 class AthkarItem(Orderable):
     setting = ParentalKey('home.MosqueSettings', on_delete=models.CASCADE, related_name='athkar_items')
-    arabic_text = models.TextField(help_text="Arabic text for the Athkar")
-    english_text = models.TextField(help_text="English text for the Athkar")
-    duration = models.PositiveSmallIntegerField(default=1, help_text="Duration to show this slide (in seconds)")
+    arabic_text = models.TextField(verbose_name="Arabic text", help_text="The Arabic text of the dhikr.")
+    english_text = models.TextField(verbose_name="English text", help_text="The English translation shown under the Arabic.")
+    duration = models.PositiveSmallIntegerField(default=1, verbose_name="Show for (seconds)", help_text="How many seconds this slide stays on the screen.")
 
     panels = [
         FieldPanel('duration'),
@@ -53,44 +53,45 @@ class MosqueSettings(BaseSiteSetting, ClusterableModel):
         (3, 'Angle Based'),
     ]
 
-    mosque_name = models.CharField(max_length=255)
+    mosque_name = models.CharField(max_length=255, help_text="Shown at the top of the prayer screen and on the home page.")
     logo = models.ForeignKey(
         'home.CustomImage',
         null=True, blank=True,
         on_delete=models.SET_NULL,
-        related_name='+'
+        related_name='+',
+        help_text="Upload your mosque logo under Images first, then choose it here."
     )
-    city = models.CharField(max_length=100, default='Arlington')
-    country = models.CharField(max_length=100, default='USA')
-    athan_audio = models.FileField(upload_to='audio/', null=True, blank=True)
-    iqama_audio = models.FileField(upload_to='audio/', null=True, blank=True)
-    main_color = ColorField(default='#000000')
-    secondary_color = ColorField(default='#000000')
-    sunrise_label = models.CharField(max_length=100, default='Sunrise', help_text="Label for Sunrise")
-    ishraq_label = models.CharField(max_length=100, default='Ishraq', help_text="Label for Ishraq")
+    city = models.CharField(max_length=100, default='Arlington', help_text="Used to calculate the daily prayer times.")
+    country = models.CharField(max_length=100, default='USA', help_text="Used to calculate the daily prayer times.")
+    athan_audio = models.FileField(upload_to='audio/', null=True, blank=True, verbose_name="Athan sound", help_text="Audio file played at each athan. Leave empty for silence.")
+    iqama_audio = models.FileField(upload_to='audio/', null=True, blank=True, verbose_name="Iqama sound", help_text="Audio file played at each iqama. Leave empty for silence.")
+    main_color = ColorField(default='#000000', verbose_name="Main colour", help_text="Main colour of the prayer screen.")
+    secondary_color = ColorField(default='#000000', verbose_name="Secondary colour", help_text="Accent colour of the prayer screen.")
+    sunrise_label = models.CharField(max_length=100, default='Sunrise', verbose_name="Sunrise name", help_text="How Sunrise is named on the screen.")
+    ishraq_label = models.CharField(max_length=100, default='Ishraq', verbose_name="Ishraq name", help_text="How Ishraq is named on the screen.")
 
     # --- Post-Prayer Settings ---
-    blank_screen_for_prayers = models.BooleanField(default=True, help_text="Blank screen after regular prayers")
-    show_athkar_for_prayers = models.BooleanField(default=True, help_text="Show Athkar slideshow after regular prayers")
-    blank_screen_time_for_prayers = models.PositiveSmallIntegerField(default=10, help_text="Duration to blank screen for regular prayers (in minutes)")
+    blank_screen_for_prayers = models.BooleanField(default=True, verbose_name="Blank the screen", help_text="Turn the screen black after the iqama of each prayer, so people can pray.")
+    show_athkar_for_prayers = models.BooleanField(default=True, verbose_name="Show athkar afterwards", help_text="Show the athkar slideshow after the screen is blank.")
+    blank_screen_time_for_prayers = models.PositiveSmallIntegerField(default=10, verbose_name="Blank for (seconds)", help_text="How many seconds the screen stays blank after the iqama.")
 
-    blank_screen_for_jumaa = models.BooleanField(default=True, help_text="Blank screen during Jumu'ah")
-    show_athkar_for_jumaa = models.BooleanField(default=True, help_text="Show Athkar slideshow after Jumu'ah")
-    blank_screen_time_for_jumaa = models.PositiveSmallIntegerField(default=10, help_text="Duration to blank screen for Jumu'ah (in minutes)")
-    athkar_font_multiplier = models.FloatField(default=1.0, help_text="Font size multiplier for Athkar")
+    blank_screen_for_jumaa = models.BooleanField(default=True, verbose_name="Blank the screen", help_text="Turn the screen black after the Jumu'ah iqama.")
+    show_athkar_for_jumaa = models.BooleanField(default=True, verbose_name="Show athkar afterwards", help_text="Show the athkar slideshow after Jumu'ah.")
+    blank_screen_time_for_jumaa = models.PositiveSmallIntegerField(default=10, verbose_name="Blank for (seconds)", help_text="How many seconds the screen stays blank after Jumu'ah.")
+    athkar_font_multiplier = models.FloatField(default=1.0, verbose_name="Athkar text size", help_text="1 = normal size, 2 = twice as big.")
 
     # --- Advanced Athan API Settings ---
     calculation_method = models.IntegerField(
         choices=METHOD_CHOICES, null=True, blank=True,
-        help_text="Calculation method for prayer times. Leave blank for auto-detect by location."
+        verbose_name="Calculation method", help_text="How prayer times are calculated. Leave empty to choose automatically from your location."
     )
     school = models.IntegerField(
         choices=SCHOOL_CHOICES, default=0,
-        help_text="Juristic school for Asr prayer timing."
+        verbose_name="Asr calculation", help_text="Which school is used to calculate Asr."
     )
     latitude_adjustment_method = models.IntegerField(
         choices=LATITUDE_ADJUSTMENT_CHOICES, default=0,
-        help_text="Adjustment method for higher latitudes."
+        verbose_name="High-latitude adjustment", help_text="Only needed for far-north or far-south locations."
     )
     tune_imsak = models.SmallIntegerField(default=0, verbose_name="Imsak offset (min)")
     tune_fajr = models.SmallIntegerField(default=0, verbose_name="Fajr offset (min)")
@@ -106,7 +107,7 @@ class MosqueSettings(BaseSiteSetting, ClusterableModel):
         FieldRowPanel([
             FieldPanel('mosque_name'),
             FieldPanel('logo'),
-        ], heading="Mosque Identity"),
+        ], heading="Mosque name and logo"),
     ]
 
     athan_panels = [
@@ -136,7 +137,7 @@ class MosqueSettings(BaseSiteSetting, ClusterableModel):
                     FieldPanel('tune_isha'),
                     FieldPanel('tune_midnight'),
                 ]),
-            ], heading="Fine-Tune Prayer Times (minutes offset)"),
+            ], heading="Fine-tune prayer times (add or subtract minutes, e.g. 2 or -3)"),
         ], heading="Advanced Settings", classname="collapsible collapsed"),
     ]
 
@@ -144,11 +145,11 @@ class MosqueSettings(BaseSiteSetting, ClusterableModel):
         FieldRowPanel([
             FieldPanel('main_color'),
             FieldPanel('secondary_color'),
-        ], heading="Colors"),
+        ], heading="Colours"),
         FieldRowPanel([
             FieldPanel('sunrise_label'),
             FieldPanel('ishraq_label'),
-        ], heading="Labels"),
+        ], heading="Names shown on the screen"),
     ]
 
     post_prayer_panels = [
@@ -158,32 +159,36 @@ class MosqueSettings(BaseSiteSetting, ClusterableModel):
                 FieldPanel('show_athkar_for_prayers'),
                 FieldPanel('blank_screen_time_for_prayers'),
             ]),
-        ], heading="Regular Prayers"),
+        ], heading="After regular prayers"),
         MultiFieldPanel([
             FieldRowPanel([
                 FieldPanel('blank_screen_for_jumaa'),
                 FieldPanel('show_athkar_for_jumaa'),
                 FieldPanel('blank_screen_time_for_jumaa'),
             ]),
-        ], heading="Jumu'ah"),
+        ], heading="After Jumu'ah"),
         FieldPanel('athkar_font_multiplier'),
-        InlinePanel('athkar_items', label="Athkar Items", heading="Athkar Slideshow Items"),
+        InlinePanel('athkar_items', label="Athkar slide", heading="Athkar slides (shown one after another)"),
     ]
 
     audio_panels = [
         FieldRowPanel([
             FieldPanel('athan_audio'),
             FieldPanel('iqama_audio'),
-        ], heading="Audio Files"),
+        ], heading="Sounds"),
     ]
 
     edit_handler = TabbedInterface([
-        ObjectList(identity_panels, heading='Identity'),
-        ObjectList(athan_panels, heading='Athan Settings'),
-        ObjectList(display_panels, heading='Display'),
+        ObjectList(identity_panels, heading='Name & Logo'),
+        ObjectList(athan_panels, heading='Location & Calculation'),
+        ObjectList(display_panels, heading='Colours & Names'),
         ObjectList(audio_panels, heading='Audio'),
-        ObjectList(post_prayer_panels, heading='Post Prayer'),
+        ObjectList(post_prayer_panels, heading='After Prayer'),
     ])
+
+    class Meta:
+        verbose_name = "Mosque & Location"
+        verbose_name_plural = "Mosque & Location"
 
     def get_tune_string(self):
         """Returns the tune parameter string for the Aladhan API."""
@@ -243,20 +248,20 @@ class IshaIqamaDateRange(Orderable):
 
 @register_setting
 class IqamaSettings(ClusterableModel, BaseSiteSetting):
-    fajr_iqama_time = models.TimeField(null=True, blank=True)
-    fajr_iqama_after = models.PositiveSmallIntegerField(null=True, blank=True, default=30)
-    dhuhr_iqama_time = models.TimeField(null=True, blank=True)
-    dhuhr_iqama_after = models.PositiveSmallIntegerField(null=True, blank=True, default=30)
-    asr_iqama_time = models.TimeField(null=True, blank=True)
-    asr_iqama_after = models.PositiveSmallIntegerField(null=True, blank=True, default=30)
-    maghrib_iqama_time = models.TimeField(null=True, blank=True)
-    maghrib_iqama_after = models.PositiveSmallIntegerField(null=True, blank=True, default=10)
-    isha_iqama_time = models.TimeField(null=True, blank=True)
-    isha_iqama_after = models.PositiveSmallIntegerField(null=True, blank=True, default=15)
+    fajr_iqama_time = models.TimeField(null=True, blank=True, verbose_name="Fajr iqama at (fixed time)", help_text="Optional. If set, this exact time is used instead of \'minutes after athan\'.")
+    fajr_iqama_after = models.PositiveSmallIntegerField(null=True, blank=True, default=30, verbose_name="Fajr iqama (minutes after athan)", help_text="Used when no fixed time or date range applies.")
+    dhuhr_iqama_time = models.TimeField(null=True, blank=True, verbose_name="Dhuhr iqama at (fixed time)", help_text="Optional. If set, this exact time is used instead of \'minutes after athan\'.")
+    dhuhr_iqama_after = models.PositiveSmallIntegerField(null=True, blank=True, default=30, verbose_name="Dhuhr iqama (minutes after athan)", help_text="Used when no fixed time or date range applies.")
+    asr_iqama_time = models.TimeField(null=True, blank=True, verbose_name="Asr iqama at (fixed time)", help_text="Optional. If set, this exact time is used instead of \'minutes after athan\'.")
+    asr_iqama_after = models.PositiveSmallIntegerField(null=True, blank=True, default=30, verbose_name="Asr iqama (minutes after athan)", help_text="Used when no fixed time or date range applies.")
+    maghrib_iqama_time = models.TimeField(null=True, blank=True, verbose_name="Maghrib iqama at (fixed time)", help_text="Optional. If set, this exact time is used instead of \'minutes after athan\'.")
+    maghrib_iqama_after = models.PositiveSmallIntegerField(null=True, blank=True, default=10, verbose_name="Maghrib iqama (minutes after athan)", help_text="Used when no fixed time or date range applies.")
+    isha_iqama_time = models.TimeField(null=True, blank=True, verbose_name="Isha iqama at (fixed time)", help_text="Optional. If set, this exact time is used instead of \'minutes after athan\'.")
+    isha_iqama_after = models.PositiveSmallIntegerField(null=True, blank=True, default=15, verbose_name="Isha iqama (minutes after athan)", help_text="Used when no fixed time or date range applies.")
     sunrise_iqama_after = models.PositiveSmallIntegerField(null=True, blank=True, default=15,
-                                                           verbose_name="Ishraq After")
+                                                           verbose_name="Ishraq (minutes after sunrise)")
 
-    csv_upload = models.FileField(upload_to='csvs/', null=True, blank=True, help_text="Upload CSV to populate ranges.")
+    csv_upload = models.FileField(upload_to='csvs/', null=True, blank=True, verbose_name="Import from CSV file", help_text="Optional. Upload a CSV with columns prayer (1=Fajr ... 5=Isha), from, to (DD-MM-YYYY) and time (HH:MM). This replaces all date ranges below.")
 
     panels = [
         FieldRowPanel([
@@ -283,16 +288,20 @@ class IqamaSettings(ClusterableModel, BaseSiteSetting):
     ]
 
     edit_handler = TabbedInterface([
-        ObjectList(panels, heading='Default Times'),
+        ObjectList(panels, heading='Everyday Times'),
         ObjectList([
             FieldPanel('csv_upload'),
-            InlinePanel('fajr_date_ranges', label="Fajr Date Ranges"),
-            InlinePanel('dhuhr_date_ranges', label="Dhuhr Date Ranges"),
-            InlinePanel('asr_date_ranges', label="Asr Date Ranges"),
-            InlinePanel('maghrib_date_ranges', label="Maghrib Date Ranges"),
-            InlinePanel('isha_date_ranges', label="Isha Date Ranges"),
-        ], heading='Date Ranges'),
+            InlinePanel('fajr_date_ranges', label="Fajr date range", heading="Fajr date ranges"),
+            InlinePanel('dhuhr_date_ranges', label="Dhuhr date range", heading="Dhuhr date ranges"),
+            InlinePanel('asr_date_ranges', label="Asr date range", heading="Asr date ranges"),
+            InlinePanel('maghrib_date_ranges', label="Maghrib date range", heading="Maghrib date ranges"),
+            InlinePanel('isha_date_ranges', label="Isha date range", heading="Isha date ranges"),
+        ], heading='Seasonal Times (Date Ranges)'),
     ])
+
+    class Meta:
+        verbose_name = "Prayer Times & Iqama"
+        verbose_name_plural = "Prayer Times & Iqama"
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)

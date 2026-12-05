@@ -74,33 +74,37 @@ class LayoutSettings(BaseSiteSetting, ClusterableModel):
     ]
 
     # Navbar fields
-    show_navbar = models.BooleanField(default=True, help_text="Show the navigation bar on the general page")
+    show_navbar = models.BooleanField(default=True, verbose_name="Show menu bar", help_text="Show the menu bar at the top of the home page.")
     navbar_bg_color = ColorField(default='#1b4332', verbose_name="Navbar Background")
     navbar_text_color = ColorField(default='#ffffff', verbose_name="Navbar Text")
 
     # Footer fields
     footer_text = models.CharField(
         max_length=500, blank=True, default='',
-        help_text="Copyright or footer text"
+        verbose_name="Footer text", help_text="Copyright or any short text for the bottom of the home page."
     )
     footer_bg_color = ColorField(default='#1b4332', verbose_name="Footer Background")
     footer_text_color = ColorField(default='#ffffff', verbose_name="Footer Text")
 
     # Sidebar fields
-    show_sidebar = models.BooleanField(default=False, help_text="Show sidebar on the general page")
+    show_sidebar = models.BooleanField(default=False, verbose_name="Show sidebar", help_text="Show a side column on the home page.")
     sidebar_position = models.CharField(
-        max_length=10, choices=POSITION_CHOICES, default='left'
+        max_length=10, choices=POSITION_CHOICES, default='left', verbose_name="Sidebar side"
     )
     sidebar_bg_color = ColorField(default='#f5f7fa', verbose_name="Sidebar Background")
     sidebar_text_color = ColorField(default='#333333', verbose_name="Sidebar Text")
+
+    class Meta:
+        verbose_name = "Website Layout"
+        verbose_name_plural = "Website Layout"
 
     navbar_panels = [
         FieldPanel('show_navbar'),
         FieldRowPanel([
             FieldPanel('navbar_bg_color'),
             FieldPanel('navbar_text_color'),
-        ], heading="Navbar Colors"),
-        InlinePanel('navbar_links', label="Navigation Links", min_num=0, max_num=10),
+        ], heading="Menu bar colours"),
+        InlinePanel('navbar_links', label="Menu link", min_num=0, max_num=10),
     ]
 
     footer_panels = [
@@ -108,7 +112,7 @@ class LayoutSettings(BaseSiteSetting, ClusterableModel):
         FieldRowPanel([
             FieldPanel('footer_bg_color'),
             FieldPanel('footer_text_color'),
-        ], heading="Footer Colors"),
+        ], heading="Footer colours"),
         InlinePanel('footer_links', label="Footer Links", min_num=0, max_num=10),
     ]
 
@@ -120,12 +124,12 @@ class LayoutSettings(BaseSiteSetting, ClusterableModel):
         FieldRowPanel([
             FieldPanel('sidebar_bg_color'),
             FieldPanel('sidebar_text_color'),
-        ], heading="Sidebar Colors"),
+        ], heading="Sidebar colours"),
         InlinePanel('sidebar_widgets', label="Sidebar Widgets", min_num=0, max_num=10),
     ]
 
     edit_handler = TabbedInterface([
-        ObjectList(navbar_panels, heading='Navbar'),
+        ObjectList(navbar_panels, heading='Menu Bar'),
         ObjectList(footer_panels, heading='Footer'),
         ObjectList(sidebar_panels, heading='Sidebar'),
     ])

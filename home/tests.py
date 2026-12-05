@@ -79,3 +79,66 @@ class InitSiteTests(SiteTestCase):
             call_command("init_site")
         self.assertEqual(MosqueSettings.objects.get(site=self.site).mosque_name, "Seeded")
         self.assertTrue(HomeSettings.objects.filter(site=self.site).exists())
+
+
+class AdminSetupTests(SiteTestCase):
+    def setUp(self):
+        super().setUp()
+        from django.contrib.auth import get_user_model
+        self.admin = get_user_model().objects.create_superuser("admin", "a@example.com", "pw")
+        self.client.force_login(self.admin)
+
+    def _items(self):
+        from home.admin_setup import setup_checklist
+        return {i["title"]: i["done"] for i in setup_checklist(self.site)}
+
+    def test_dashboard_renders_checklist_and_links(self):
+        response = self.client.get("/admin/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Mosque Setup")
+        self.assertContains(response, "Iqama times")
+        self.assertContains(response, "/admin/settings/home/mosquesettings/")
+        self.assertContains(response, "View home page")
+        self.assertContains(response, "View prayer screen")
+        self.assertNotContains(response, "Search all pages")
+        self.assertNotContains(response, "Recently edited")
+
+    def test_fresh_site_is_mostly_todo(self):
+        items = self._items()
+        self.assertFalse(items["Mosque name and logo"])
+        self.assertFalse(items["Iqama times"])
+        self.assertFalse(items["Mosque colours"])
+        self.assertFalse(items["Home page content"])
+        self.assertTrue(items["City and country"])
+
+    def test_checklist_reflects_settings(self):
+        mosque = MosqueSettings.for_site(self.site)
+        mosque.mosque_name = "Masjid Test"
+        mosque.main_color = "#112233"
+        mosque.save()
+        iqama = IqamaSettings.for_site(self.site)
+        iqama.fajr_iqama_time = datetime.time(6, 0)
+        iqama.save()
+        items = self._items()
+        self.assertTrue(items["Mosque colours"])
+        self.assertTrue(items["Iqama times"])
+        self.assertFalse(items["Mosque name and logo"])  # still no logo
+        response = self.client.get("/admin/")
+        self.assertContains(response, 'data-done="true"')
+
+    def test_menu_is_grouped_and_plain(self):
+        from wagtail.admin.menu import admin_menu, settings_menu
+        request = self.client.get("/admin/").wsgi_request
+        top = [i.name for i in admin_menu.menu_items_for_request(request)]
+        self.assertEqual(top, ["settings", "images"])
+        labels = {i.name: i.label for i in admin_menu.menu_items_for_request(request)}
+        self.assertEqual(labels["settings"], "Mosque Setup")
+        sub = [i.label for i in settings_menu.menu_items_for_request(request)]
+        self.assertEqual(sub, ["Mosque & Location", "Prayer Times & Iqama", "Jumu'ah",
+                               "Screen Display", "Home Page", "Website Layout"])
+
+    def test_settings_screens_open(self):
+        for model in ("mosquesettings", "iqamasettings", "jumaasettings",
+                      "displaysettings", "homesettings", "layoutsettings"):
+            response = self.client.get(f"/admin/settings/home/{model}/", follow=True)
+            self.assertEqual(response.status_code, 200, model)

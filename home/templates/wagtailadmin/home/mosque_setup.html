@@ -1,0 +1,28 @@
+{% load wagtailadmin_tags %}
+<section class="w-mb-12">
+    <p class="w-mt-0">
+        {% if all_done %}
+            Everything is set up. You can change any setting from the <strong>Mosque Setup</strong> menu on the left.
+        {% else %}
+            {{ done_count }} of {{ total_count }} steps done. Click a step to finish it.
+        {% endif %}
+    </p>
+
+    <ul class="w-list-none w-p-0 w-m-0 w-mb-8" data-mosque-checklist>
+        {% for item in items %}
+            <li class="w-flex w-items-start w-gap-3 w-mb-4" data-done="{{ item.done|yesno:'true,false' }}">
+                <span aria-hidden="true" style="font-size:1.25rem;line-height:1.4">{% if item.done %}&#10003;{% else %}&#9675;{% endif %}</span>
+                <div>
+                    <a class="w-label-1" href="{{ item.url }}"><strong>{{ item.title }}</strong></a>
+                    <span class="w-label-3">&mdash; {% if item.done %}Done{% else %}To do{% endif %}</span>
+                    <div class="w-label-3">{{ item.hint }}</div>
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+
+    <p class="w-flex w-gap-4">
+        <a class="button button-secondary" href="{{ home_url }}" target="_blank" rel="noopener">View home page</a>
+        <a class="button button-secondary" href="{{ screen_url }}" target="_blank" rel="noopener">View prayer screen</a>
+    </p>
+</section>

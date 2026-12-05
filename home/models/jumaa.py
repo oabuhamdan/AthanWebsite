@@ -7,8 +7,8 @@ from wagtail.contrib.settings.models import register_setting, BaseSiteSetting
 
 class JumaaItems(models.Model):
     settings = ParentalKey('JumaaSettings', on_delete=models.CASCADE, related_name='jumaa_times')
-    label = models.CharField(max_length=20)
-    time = models.TimeField()
+    label = models.CharField(max_length=20, help_text="For example: First Khutbah")
+    time = models.TimeField(help_text="When this Jumu'ah starts.")
 
     panels = [
         FieldRowPanel([
@@ -21,5 +21,9 @@ class JumaaItems(models.Model):
 @register_setting
 class JumaaSettings(BaseSiteSetting, ClusterableModel):
     panels = [
-        InlinePanel('jumaa_times', label="Jumaa Times", min_num=0, max_num=5),
+        InlinePanel('jumaa_times', label="Jumu'ah time", heading="Jumu'ah times (up to 5)", min_num=0, max_num=5),
     ]
+
+    class Meta:
+        verbose_name = "Jumu'ah"
+        verbose_name_plural = "Jumu'ah"
