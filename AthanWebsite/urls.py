@@ -12,6 +12,7 @@ urlpatterns = [
     path("admin/", include(wagtailadmin_urls)),
     path("documents/", include(wagtaildocs_urls)),
     path("api/config/", views.config_api, name="config_api"),
+    path("iqama-template.csv", views.iqama_csv_template, name="iqama_csv_template"),
     path("prayer-times/", views.prayer_times, name="prayer_times"),
     path("", views.home, name="home"),
 ]
