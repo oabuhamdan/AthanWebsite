@@ -65,8 +65,8 @@ class MosqueSettings(BaseSiteSetting, ClusterableModel):
     country = models.CharField(max_length=100, default='USA', help_text="Used to calculate the daily prayer times.")
     athan_audio = models.FileField(upload_to='audio/', null=True, blank=True, verbose_name="Athan sound", help_text="Audio file played at each athan. Leave empty for silence.")
     iqama_audio = models.FileField(upload_to='audio/', null=True, blank=True, verbose_name="Iqama sound", help_text="Audio file played at each iqama. Leave empty for silence.")
-    main_color = ColorField(default='#000000', verbose_name="Main colour", help_text="Main colour of the prayer screen.")
-    secondary_color = ColorField(default='#000000', verbose_name="Secondary colour", help_text="Accent colour of the prayer screen.")
+    main_color = ColorField(default='#1b4332', verbose_name="Main colour", help_text="Main colour of the prayer screen.")
+    secondary_color = ColorField(default='#52b788', verbose_name="Secondary colour", help_text="Accent colour of the prayer screen.")
     sunrise_label = models.CharField(max_length=100, default='Sunrise', verbose_name="Sunrise name", help_text="How Sunrise is named on the screen.")
     ishraq_label = models.CharField(max_length=100, default='Ishraq', verbose_name="Ishraq name", help_text="How Ishraq is named on the screen.")
 

@@ -59,7 +59,7 @@
                         {% for jumaa in settings.home.JumaaSettings.jumaa_times.all %}
                             <div class="time-container">
                                 <div class="time-label">{{ jumaa.label }}</div>
-                                <div id="Jumaa-{{ jumaa.id }}-iqama" class="time-value">{{ jumaa.time|date:"g:i" }}</div>
+                                <div id="Jumaa-{{ jumaa.id }}-iqama" class="time-value">{% if page.show_ampm %}{{ jumaa.time|date:"g:i" }}{% else %}{{ jumaa.time|date:"H:i" }}{% endif %}</div>
                             </div>
                         {% endfor %}
                     </div>

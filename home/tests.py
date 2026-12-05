@@ -131,6 +131,68 @@ class InitSiteTests(SiteTestCase):
         self.assertTrue(HomeSettings.objects.filter(site=self.site).exists())
 
 
+class InitSiteSeedTests(SiteTestCase):
+    def test_seeds_home_jumaa_and_colours(self):
+        from home.models import JumaaSettings
+        call_command("init_site")
+        home = HomeSettings.for_site(self.site)
+        self.assertEqual([b.block_type for b in home.body], ["banner", "announcement", "prayer_widget"])
+        self.assertIn(MosqueSettings.for_site(self.site).mosque_name, home.body[0].value["heading"])
+        times = list(JumaaSettings.for_site(self.site).jumaa_times.all())
+        self.assertEqual([(t.label, t.time) for t in times], [("Jumu'ah", datetime.time(13, 0))])
+        mosque = MosqueSettings.for_site(self.site)
+        self.assertEqual((mosque.main_color, mosque.secondary_color), ("#1b4332", "#52b788"))
+        response = self.client.get("/")
+        self.assertContains(response, "Welcome to")
+
+    def test_second_run_changes_nothing(self):
+        from home.models import JumaaSettings
+        call_command("init_site")
+        body = HomeSettings.objects.get(site=self.site).body.get_prep_value()
+        call_command("init_site")
+        self.assertEqual(HomeSettings.objects.get(site=self.site).body.get_prep_value(), body)
+        self.assertEqual(JumaaSettings.for_site(self.site).jumaa_times.count(), 1)
+
+    def test_edits_survive_rerun(self):
+        from home.models import JumaaSettings
+        from home.models.jumaa import JumaaItems
+        call_command("init_site")
+        home = HomeSettings.for_site(self.site)
+        home.body = [("rich_text", "<p>Edited</p>")]
+        home.save()
+        jumaa = JumaaSettings.for_site(self.site)
+        jumaa.jumaa_times.clear()
+        jumaa.jumaa_times.add(JumaaItems(label="Second", time=datetime.time(14, 0)))
+        jumaa.save()
+        mosque = MosqueSettings.for_site(self.site)
+        mosque.mosque_name = "Edited Name"
+        mosque.main_color = "#123456"
+        mosque.save()
+        call_command("init_site")
+        home = HomeSettings.for_site(self.site)
+        self.assertEqual([b.block_type for b in home.body], ["rich_text"])
+        self.assertEqual([t.label for t in JumaaSettings.for_site(self.site).jumaa_times.all()], ["Second"])
+        mosque = MosqueSettings.for_site(self.site)
+        self.assertEqual((mosque.mosque_name, mosque.main_color), ("Edited Name", "#123456"))
+
+
+class JumaaClockTests(SiteTestCase):
+    def test_jumaa_time_respects_clock_setting(self):
+        from home.models import JumaaSettings
+        from home.models.jumaa import JumaaItems
+        call_command("init_site")
+        for style in range(1, 7):
+            for ampm, expected in ((False, "13:00"), (True, "1:00")):
+                display = DisplaySettings.for_site(self.site)
+                display.template_choice = style
+                display.show_ampm = ampm
+                display.save()
+                html = self.client.get("/prayer-times/").content.decode()
+                self.assertIn(expected, html, (style, ampm))
+                if not ampm:
+                    self.assertNotIn(">1:00<", html.replace(" ", ""), (style, ampm))
+
+
 class AdminSetupTests(SiteTestCase):
     def setUp(self):
         super().setUp()
@@ -159,7 +221,13 @@ class AdminSetupTests(SiteTestCase):
         self.assertFalse(items["Iqama times"])
         self.assertFalse(items["Mosque colours"])
         self.assertFalse(items["Home page content"])
-        self.assertTrue(items["City and country"])
+        self.assertFalse(items["City and country"])  # untouched Arlington/USA default
+
+    def test_city_done_once_changed(self):
+        mosque = MosqueSettings.for_site(self.site)
+        mosque.city = "Dallas"
+        mosque.save()
+        self.assertTrue(self._items()["City and country"])
 
     def test_checklist_reflects_settings(self):
         mosque = MosqueSettings.for_site(self.site)

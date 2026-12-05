@@ -6,7 +6,11 @@ from wagtail.models import Site
 from home.models import HomeSettings, IqamaSettings, MosqueSettings
 
 DEFAULT_MOSQUE_NAMES = ('', 'Masjid Name')
-DEFAULT_COLOR = '#000000'
+# Untouched defaults count as "to do". Tradeoff: a mosque that really is in
+# Arlington, USA (or really likes the default green pair) shows these items as
+# "To do" until the admin re-saves a different value / any other pair.
+DEFAULT_LOCATION = ('arlington', 'usa')
+DEFAULT_COLOR_PAIRS = (('#000000', '#000000'), ('#1b4332', '#52b788'))
 IQAMA_RANGE_RELATIONS = (
     'fajr_date_ranges', 'dhuhr_date_ranges', 'asr_date_ranges',
     'maghrib_date_ranges', 'isha_date_ranges',
@@ -41,8 +45,9 @@ def setup_checklist(site):
         },
         {
             'title': 'City and country',
-            'hint': 'Used to calculate the daily prayer times.',
-            'done': bool(mosque.city.strip() and mosque.country.strip()),
+            'hint': 'Set your city so prayer times are correct.',
+            'done': bool(mosque.city.strip() and mosque.country.strip())
+            and (mosque.city.strip().lower(), mosque.country.strip().lower()) != DEFAULT_LOCATION,
             'url': settings_url(MosqueSettings),
         },
         {
@@ -54,7 +59,7 @@ def setup_checklist(site):
         {
             'title': 'Mosque colours',
             'hint': 'Pick the main and secondary colours of the prayer screen.',
-            'done': not (mosque.main_color == DEFAULT_COLOR and mosque.secondary_color == DEFAULT_COLOR),
+            'done': (mosque.main_color.lower(), mosque.secondary_color.lower()) not in DEFAULT_COLOR_PAIRS,
             'url': settings_url(MosqueSettings),
         },
         {
