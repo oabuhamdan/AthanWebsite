@@ -4,7 +4,6 @@ from wagtail.admin.panels import FieldPanel
 from wagtail.fields import StreamField
 from wagtail.images.blocks import ImageChooserBlock
 from wagtail.embeds.blocks import EmbedBlock
-from wagtail.models import Page
 from wagtail.contrib.settings.models import BaseSiteSetting, register_setting
 
 
@@ -93,32 +92,6 @@ class GalleryBlock(blocks.StructBlock):
         template = 'blocks/gallery_block.html'
         icon = 'image'
         label = 'Image Gallery'
-
-
-# --- GeneralPage Model ---
-
-class GeneralPage(Page):
-    template = 'home_page.html'
-    parent_page_types = ['home.SiteRootPage', 'home.GeneralPage']
-    subpage_types = ['home.PrayerTimesPage', 'home.GeneralPage']
-
-    body = StreamField([
-        ('rich_text', blocks.RichTextBlock(icon='pilcrow', label='Rich Text')),
-        ('image', ImageChooserBlock()),
-        ('banner', BannerBlock()),
-        ('announcement', AnnouncementBlock()),
-        ('gallery', GalleryBlock()),
-        ('video_embed', EmbedBlock(icon='media', label='Video Embed')),
-        ('call_to_action', CallToActionBlock()),
-        ('card_row', blocks.ListBlock(CardBlock(), icon='list-ul', label='Card Row')),
-        ('spacer', SpacerBlock()),
-        ('prayer_widget', PrayerWidgetBlock()),
-        ('raw_html', blocks.RawHTMLBlock(icon='code', label='Raw HTML')),
-    ], use_json_field=True, blank=True)
-
-    content_panels = Page.content_panels + [
-        FieldPanel('body'),
-    ]
 
 
 @register_setting(icon="home")

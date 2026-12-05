@@ -6,6 +6,7 @@ from wagtail import blocks
 from wagtail.admin.panels import FieldPanel, FieldRowPanel, MultiFieldPanel, ObjectList, TabbedInterface
 from wagtail.contrib.settings.models import BaseSiteSetting, register_setting
 from wagtail.fields import StreamField
+from wagtail.images.models import AbstractImage
 from wagtail.images.blocks import ImageChooserBlock
 from wagtail.models import Orderable
 
@@ -82,8 +83,50 @@ class DisplaySettings(BaseSiteSetting, ClusterableModel):
     def title(self):
         return "Prayer Times"
 
+    @staticmethod
+    def _stream_image_ids(stream):
+        """Ids of every image chosen anywhere inside a StreamField value."""
+        ids = set()
+        for model, object_id, _model_path, _content_path in stream.stream_block.extract_references(stream):
+            if issubclass(model, AbstractImage):
+                ids.add(int(object_id))
+        return ids
+
+    def _image_is_used_elsewhere(self, image_id):
+        from .home_page import HomeSettings
+        from .settings import MosqueSettings
+
+        if MosqueSettings.objects.filter(logo_id=image_id).exists():
+            return True
+        for home in HomeSettings.objects.all():
+            if image_id in self._stream_image_ids(home.body):
+                return True
+        for display in type(self).objects.all():  # this one is already saved with the new slideshow
+            if image_id in self._stream_image_ids(display.slideshow):
+                return True
+        return False
+
+    def _delete_removed_slideshow_images(self, old_ids):
+        """Free storage: a photo taken out of the slideshow is deleted unless used elsewhere."""
+        from wagtail.images import get_image_model
+
+        image_model = get_image_model()
+        for image_id in old_ids - self._stream_image_ids(self.slideshow):
+            if self._image_is_used_elsewhere(image_id):
+                continue
+            image = image_model.objects.filter(pk=image_id).first()
+            if image is not None:
+                image.delete()  # wagtail removes the file and renditions on delete
+
     def save(self, *args, **kwargs):
+        old_ids = set()
+        if self.pk:
+            old = type(self).objects.filter(pk=self.pk).first()
+            if old is not None:
+                old_ids = self._stream_image_ids(old.slideshow)
         super().save(*args, **kwargs)
+        if old_ids:
+            self._delete_removed_slideshow_images(old_ids)
         if not self.prayers.exists():
             for order, name in enumerate(DEFAULT_PRAYERS):
                 PrayerDisplay.objects.create(

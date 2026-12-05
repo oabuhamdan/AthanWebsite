@@ -1,7 +1,5 @@
 from django.db import models
-from modelcluster.fields import ParentalKey
 from wagtail.admin.panels import FieldPanel, FieldRowPanel
-from wagtail.models import Orderable
 
 
 class PrayerSettings(models.Model):
@@ -31,9 +29,3 @@ class PrayerSettings(models.Model):
 
     class Meta:
         abstract = True
-
-
-class PrayerSettingsPrayerTimesPage(PrayerSettings, Orderable):
-    page = ParentalKey("home.PrayerTimesPage", on_delete=models.CASCADE, related_name='prayers')
-
-

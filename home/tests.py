@@ -260,3 +260,89 @@ class AdminSetupTests(SiteTestCase):
                       "displaysettings", "homesettings", "layoutsettings"):
             response = self.client.get(f"/admin/settings/home/{model}/", follow=True)
             self.assertEqual(response.status_code, 200, model)
+
+
+class InitSiteTests(TestCase):
+    """init_site / Site resolution must work with only Wagtail's stock Welcome page."""
+
+    def test_init_site_on_default_wagtail_db(self):
+        from wagtail.models import Page
+        site = Site.objects.get(is_default_site=True)
+        self.assertEqual(type(site.root_page), Page)  # plain page, no legacy model
+        call_command("init_site", verbosity=0)
+        call_command("init_site", verbosity=0)  # idempotent
+        self.assertEqual(Site.objects.count(), 1)
+        self.assertTrue(MosqueSettings.objects.filter(site=site).exists())
+        self.assertGreater(len(HomeSettings.for_site(site).body), 0)
+
+    def test_init_site_creates_site_when_missing(self):
+        from wagtail.models import Page
+        Site.objects.all().delete()
+        call_command("init_site", verbosity=0)
+        site = Site.objects.get()
+        self.assertTrue(site.is_default_site)
+        self.assertIsNotNone(site.root_page_id)
+        self.assertTrue(Page.objects.filter(pk=site.root_page_id).exists())
+
+    def test_find_for_request(self):
+        from django.test import RequestFactory
+        site = Site.objects.get(is_default_site=True)
+        request = RequestFactory().get("/", HTTP_HOST="localhost")
+        self.assertEqual(Site.find_for_request(request), site)
+        request = RequestFactory().get("/", HTTP_HOST="unknown.example")
+        self.assertEqual(Site.find_for_request(request), site)  # falls back to the default site
+
+    def test_no_legacy_models(self):
+        from django.apps import apps
+        names = {m.__name__ for m in apps.get_app_config("home").get_models()}
+        self.assertFalse(names & {"PrayerTimesPage", "GeneralPage", "SiteRootPage", "PrayerSettingsPrayerTimesPage"})
+
+
+class SlideshowCleanupTests(SiteTestCase):
+    """Photos removed from the slideshow are deleted, unless something else still uses them."""
+
+    def make_image(self, title):
+        from wagtail.images.tests.utils import get_test_image_file
+        from home.models import CustomImage
+        return CustomImage.objects.create(title=title, file=get_test_image_file())
+
+    def set_slideshow(self, display, *images):
+        display.slideshow = [("image", img) for img in images]
+        display.save()
+
+    def test_removed_image_is_deleted_kept_image_survives(self):
+        from home.models import CustomImage
+        a, b = self.make_image("a"), self.make_image("b")
+        display = DisplaySettings.for_site(self.site)
+        self.set_slideshow(display, a, b)
+        self.assertEqual(CustomImage.objects.count(), 2)
+        self.set_slideshow(DisplaySettings.for_site(self.site), b)
+        self.assertFalse(CustomImage.objects.filter(pk=a.pk).exists())
+        self.assertTrue(CustomImage.objects.filter(pk=b.pk).exists())
+
+    def test_image_used_elsewhere_is_kept(self):
+        from home.models import CustomImage
+        logo, banner, other = self.make_image("logo"), self.make_image("banner"), self.make_image("gallery")
+        mosque = MosqueSettings.for_site(self.site)
+        mosque.logo = logo
+        mosque.save()
+        home = HomeSettings.for_site(self.site)
+        home.body = [
+            ("banner", {"heading": "t", "image": banner}),
+            ("gallery", {"heading": "g", "images": [other]}),
+        ]
+        home.save()
+        display = DisplaySettings.for_site(self.site)
+        self.set_slideshow(display, logo, banner, other)
+        self.set_slideshow(DisplaySettings.for_site(self.site))
+        self.assertEqual(CustomImage.objects.count(), 3)
+
+    def test_saving_without_changes_deletes_nothing(self):
+        from home.models import CustomImage
+        a = self.make_image("a")
+        display = DisplaySettings.for_site(self.site)
+        self.set_slideshow(display, a)
+        display = DisplaySettings.for_site(self.site)
+        display.show_ampm = True
+        display.save()
+        self.assertTrue(CustomImage.objects.filter(pk=a.pk).exists())

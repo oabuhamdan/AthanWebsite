@@ -38,7 +38,9 @@ class Command(BaseCommand):
         site = Site.objects.filter(is_default_site=True).first() or Site.objects.first()
         if site:
             return site
-        root = Page.get_first_root_node()
+        # Wagtail requires every Site to have a root page; any plain page will do since the
+        # site is driven by settings. Prefer the first real page, else the tree root.
+        root = Page.objects.filter(depth=2).order_by("path").first() or Page.get_first_root_node()
         site = Site.objects.create(
             hostname="localhost", port=80, is_default_site=True,
             root_page=root, site_name="Default",

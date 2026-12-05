@@ -3,7 +3,6 @@
 import colorfield.fields
 import django.core.validators
 import django.db.models.deletion
-import home.models.base
 import modelcluster.fields
 import taggit.managers
 import wagtail.fields
@@ -38,7 +37,7 @@ class Migration(migrations.Migration):
             options={
                 'abstract': False,
             },
-            bases=(home.models.base.PrayerPageMixin, 'wagtailcore.page'),
+            bases=("wagtailcore.page",),
         ),
         migrations.CreateModel(
             name='SiteRootPage',
@@ -67,7 +66,7 @@ class Migration(migrations.Migration):
             options={
                 'abstract': False,
             },
-            bases=(home.models.base.PrayerPageMixin, 'wagtailcore.page'),
+            bases=("wagtailcore.page",),
         ),
         migrations.CreateModel(
             name='CustomImage',

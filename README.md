@@ -8,7 +8,7 @@ A robust, highly customizable digital signage and prayer times portal built with
 - **Categorized Iqamah Management**: Manage Iqamah date ranges distinctly for Fajr, Dhuhr, Asr, Maghrib, and Isha via Wagtail's admin UI, with automated CSV parsing.
 - **Global Font Scaling**: Administrators can adjust font sizes for labels, headers, time values, and footers universally across all templates using scaling multipliers (from 1 to 10).
 - **Automated Image Lifecycle**: Uploaded custom images enforce a strict lifespan (1 to 180 days) and are automatically pruned from the database and filesystem upon expiration.
-- **Two fixed pages, no page tree**: `/` is the home page and `/prayer-times/` is the themed display. Everything is edited under *Settings* in the admin (Mosque, Prayer Times Screen, Home Page, Iqama, Jumu'ah, Layout).
+- **Two fixed pages, no page tree**: `/` is the home page and `/prayer-times/` is the themed display. Everything is edited under *Settings* in the admin (Mosque, Prayer Times Screen, Home Page, Iqama, Jumu'ah, Layout). Older installs that used a Wagtail page tree (`PrayerTimesPage`, `GeneralPage`) are converted automatically by migration `0023`: their data was copied to the settings earlier, the legacy pages are removed, and the Site's root page is kept as a plain placeholder page (Wagtail requires every Site to have one).
 - **JSON config API**: `/api/config/` returns every setting the prayer screen needs; the screen's JavaScript reads it on load.
 
 ## Prerequisites
@@ -51,7 +51,7 @@ A robust, highly customizable digital signage and prayer times portal built with
 
 ## Management Commands
 
-- `python manage.py init_site`: Creates the default Wagtail `Site` and settings if missing. It never overwrites values edited in the admin. This is automatically run on application startup.
+- `python manage.py init_site`: Creates the default Wagtail `Site` (rooted on a plain placeholder page) and settings if missing. It never overwrites values edited in the admin. This is automatically run on application startup.
 - `python manage.py cleanup_expired_images`: Sweeps the database for any uploaded `CustomImage` instances that have crossed their configured dynamic expiration window (upload date + expiry days) and deletes them from the filesystem.
 
 ## Environment Variables
