@@ -431,3 +431,17 @@ body {
         font-size: calc(clamp(0.8rem, 3.2vw, 1.6rem) * var(--font-multiplier-footers, 1));
     }
 }
+/* Jumu'ah footer card sits on a coloured bar: use light text, not the card-body colours. */
+.footer-card.jumaa .time-label {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.footer-card.jumaa .time-value {
+    color: #fff;
+    margin-bottom: 0;
+}
+
+/* AM/PM suffix must stay readable on the light prayer cards. */
+.prayer-grid .ampm {
+    color: var(--text-muted);
+}

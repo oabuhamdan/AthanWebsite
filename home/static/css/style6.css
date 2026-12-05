@@ -146,7 +146,7 @@ body {
 }
 
 .Jumaa .prayer-card-header {
-    color: var(--secondary-color) !important;
+    color: var(--primary-color) !important;
     font-weight: 700;
 }
 
@@ -185,8 +185,8 @@ body {
 }
 
 .Jumaa { padding: 0.8vmin 2vmin; }
-.Jumaa .time-container .time-value { font-size: calc(clamp(0.8rem, calc(0.8vh + 1.2vw), 1.8rem) * var(--font-multiplier-time-values, 1)); color: var(--secondary-color); font-weight: 700; }
-.Jumaa .time-container .time-label { color: var(--secondary-color); opacity: 0.8; }
+.Jumaa .time-container .time-value { font-size: calc(clamp(0.8rem, calc(0.8vh + 1.2vw), 1.8rem) * var(--font-multiplier-time-values, 1)); color: var(--primary-color); font-weight: 700; }
+.Jumaa .time-container .time-label { color: var(--primary-color); opacity: 0.9; }
 
 /* Active prayer */
 .current-prayer {
