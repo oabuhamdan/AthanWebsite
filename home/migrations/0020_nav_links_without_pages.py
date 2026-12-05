@@ -12,7 +12,7 @@ def page_links_to_urls(apps, schema_editor):
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('home', '0013_copy_pages_to_settings'),
+        ('home', '0019_copy_pages_to_settings'),
     ]
 
     operations = [

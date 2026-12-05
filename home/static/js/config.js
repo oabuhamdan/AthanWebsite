@@ -28,6 +28,7 @@ const ConfigManager = {
             'iqama_popup': g.iqama_popup,
             'athan_popup': g.athan_popup,
             'show_ampm': g.show_ampm,
+            'show_ampm_label': g.show_ampm_label,
             'method': g.method === null ? '' : String(g.method),
             'school': String(g.school),
             'latitudeAdjustmentMethod': String(g.latitude_adjustment_method),

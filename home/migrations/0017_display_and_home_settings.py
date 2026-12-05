@@ -10,7 +10,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('home', '0011_remove_mosquesettings_countdown_display_and_more'),
+        ('home', '0016_remove_mosquesettings_athkar_font_size_and_more'),
         ('wagtailcore', '0094_alter_page_locale'),
     ]
 

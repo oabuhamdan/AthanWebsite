@@ -264,25 +264,17 @@ body {
     text-align: center;
 }
 
-.s2-featured .time-container:last-child .time-value {
-    font-size: calc(clamp(1.6rem, calc(2.4vh + 4vw), 5.6rem) * var(--font-multiplier-time-values, 1));
+.s2-featured .time-container .time-value {
+    font-size: calc(clamp(1.3rem, calc(1.6vh + 2.8vw), 4rem) * var(--font-multiplier-time-values, 1));
     font-weight: 800;
     letter-spacing: -0.03em;
 }
 
-.s2-featured .time-container:last-child .time-label {
-    font-size: calc(clamp(0.65rem, 1vw, 1rem) * var(--font-multiplier-labels, 1));
+.s2-featured .time-container .time-label {
+    font-size: calc(clamp(0.6rem, 0.8vw, 0.85rem) * var(--font-multiplier-labels, 1));
 }
 
-.s2-featured .time-container:first-child .time-value {
-    font-size: calc(clamp(1rem, calc(0.8vh + 1.6vw), 2.4rem) * var(--font-multiplier-time-values, 1));
-    opacity: 0.7;
-}
 
-.s2-featured .time-container:first-child .time-label {
-    font-size: calc(clamp(0.5rem, 0.7vw, 0.7rem) * var(--font-multiplier-labels, 1));
-    opacity: 0.6;
-}
 
 /* Upcoming footer badge */
 .s2-featured-footer {
@@ -353,31 +345,23 @@ body {
     text-align: left;
 }
 
-.s2-others .time-container:first-child .time-label {
+.s2-others .time-container .time-label {
     font-size: calc(clamp(0.6rem, 0.9vw, 1rem) * var(--font-multiplier-labels, 1));
-    opacity: 0.6;
 }
 
-.s2-others .time-container:first-child .time-value {
-    font-size: calc(clamp(1.2rem, calc(1.2vh + 1.2vw), 2.2rem) * var(--font-multiplier-time-values, 1));
-    opacity: 0.7;
+.s2-others .time-container .time-value {
+    font-size: calc(clamp(1.5rem, calc(1.7vh + 1.3vw), 2.7rem) * var(--font-multiplier-time-values, 1));
+    font-weight: 700;
 }
+
+
 
 .s2-others .time-container:last-child {
     align-items: flex-end;
     text-align: right;
 }
 
-.s2-others .time-container:last-child .time-label {
-    font-size: calc(clamp(0.6rem, 0.9vw, 1rem) * var(--font-multiplier-labels, 1));
-    color: var(--primary-color);
-    font-weight: 700;
-}
 
-.s2-others .time-container:last-child .time-value {
-    font-size: calc(clamp(1.8rem, calc(2.2vh + 1.5vw), 3.2rem) * var(--font-multiplier-time-values, 1));
-    font-weight: 700;
-}
 
 .s2-others .jumaa-card .time-container .time-value {
     font-size: calc(clamp(1.8rem, calc(2.2vh + 1.5vw), 3.2rem) * var(--font-multiplier-time-values, 1));

@@ -31,6 +31,7 @@ class DisplaySettings(BaseSiteSetting, ClusterableModel):
     show_iqama_popup = models.BooleanField(default=True)
     show_jumaa_times = models.BooleanField(default=True)
     show_ampm = models.BooleanField(default=False, verbose_name="12/24 hr format")
+    show_ampm_label = models.BooleanField(default=True, verbose_name="Show AM/PM label")
 
     slideshow = StreamField([("image", ImageChooserBlock())], blank=True, use_json_field=True)
     slideshow_speed = models.IntegerField(default=5, help_text="Seconds per slide")
@@ -41,12 +42,14 @@ class DisplaySettings(BaseSiteSetting, ClusterableModel):
     font_multiplier_headers = models.FloatField(default=1.0, validators=[MinValueValidator(1.0), MaxValueValidator(10.0)])
     font_multiplier_time_values = models.FloatField(default=1.0, validators=[MinValueValidator(1.0), MaxValueValidator(10.0)])
     font_multiplier_footers = models.FloatField(default=1.0, validators=[MinValueValidator(1.0), MaxValueValidator(10.0)])
+    font_multiplier_ticker = models.FloatField(default=1.0, validators=[MinValueValidator(1.0), MaxValueValidator(10.0)])
 
     edit_handler = TabbedInterface([
         ObjectList([
             FieldPanel("template_choice"),
             FieldRowPanel([
                 FieldPanel("show_ampm"),
+                FieldPanel("show_ampm_label"),
                 FieldPanel("show_jumaa_times"),
             ], heading="Clock & Jumu'ah"),
             FieldRowPanel([
@@ -67,6 +70,7 @@ class DisplaySettings(BaseSiteSetting, ClusterableModel):
             FieldPanel("font_multiplier_headers"),
             FieldPanel("font_multiplier_time_values"),
             FieldPanel("font_multiplier_footers"),
+            FieldPanel("font_multiplier_ticker"),
         ], heading="Font Sizes"),
     ])
 

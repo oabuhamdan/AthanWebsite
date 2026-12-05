@@ -58,13 +58,13 @@
             </div>
 
             <div class="prayer-card s4-jumaa-card">
-                <div class="prayer-card-header">Jumu'ah</div>
+                <div class="s4-jumaa-header">Jumu'ah</div>
                 <div class="prayer-card-content s4-info-content">
                     {% if page.show_jumaa_times and settings.home.JumaaSettings.jumaa_times.exists %}
                         {% for jumaa in settings.home.JumaaSettings.jumaa_times.all %}
                         <div class="info-block">
                             <span class="info-block-label">{{ jumaa.label }}</span>
-                            <span class="info-block-value">{{ jumaa.time|date:"h:i" }}</span>
+                            <span class="info-block-value">{{ jumaa.time|date:"g:i" }}</span>
                         </div>
                         {% endfor %}
                     {% else %}
@@ -141,11 +141,33 @@
         function findNextPrayer() {
             if (!prayerTimes24h) return null;
             const now = new Date();
+            
+            let durationMins = 0;
+            if (window.CONFIG && window.CONFIG.post_prayer) {
+                const pps = window.CONFIG.post_prayer;
+                let durationSecs = 0;
+                if (pps.blankForPrayers) durationSecs += pps.blankTimePrayers || 0;
+                if (pps.athkarForPrayers && pps.athkarItems) {
+                    pps.athkarItems.forEach(item => durationSecs += item.duration);
+                }
+                durationMins = Math.ceil(durationSecs / 60);
+            }
+
             for (const name of MAIN_PRAYERS) {
-                const timeStr = prayerTimes24h[name];
+                let timeStr = prayerTimes24h[name]; // Athan time
+                // Try to get Iqama time from CONFIG if available
+                if (window.CONFIG && window.CONFIG.prayers) {
+                    const p = window.CONFIG.prayers.find(pr => pr.name === name);
+                    if (p && p.iqamaTime && p.iqamaTime.includes(':')) {
+                        timeStr = p.iqamaTime;
+                    }
+                }
+                
                 if (!timeStr || !timeStr.includes(':')) continue;
                 const [h, m] = timeStr.split(':').map(Number);
                 const prayerDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m);
+                prayerDate.setMinutes(prayerDate.getMinutes() + durationMins);
+                
                 if (prayerDate > now) return name;
             }
             return MAIN_PRAYERS[0];

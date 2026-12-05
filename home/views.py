@@ -67,6 +67,7 @@ def config_api(request):
             "tune": mosque.get_tune_string(),
             "theme": display.template_choice,
             "show_ampm": display.show_ampm,
+            "show_ampm_label": display.show_ampm_label,
             "athan_popup": display.show_athan_popup,
             "iqama_popup": display.show_iqama_popup,
             "show_jumaa_times": display.show_jumaa_times,
@@ -97,6 +98,8 @@ def config_api(request):
             "headers": display.font_multiplier_headers,
             "time_values": display.font_multiplier_time_values,
             "footers": display.font_multiplier_footers,
+            "ticker": display.font_multiplier_ticker,
+            "athkar": mosque.athkar_font_multiplier,
         },
         "prayers": [
             {

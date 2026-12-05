@@ -1,9 +1,9 @@
 from django.db import migrations
 
 COPIED_FIELDS = [
-    "template_choice", "show_athan_popup", "show_iqama_popup", "show_jumaa_times", "show_ampm",
+    "template_choice", "show_athan_popup", "show_iqama_popup", "show_jumaa_times", "show_ampm", "show_ampm_label",
     "slideshow_speed", "ticker_speed", "font_multiplier_labels", "font_multiplier_headers",
-    "font_multiplier_time_values", "font_multiplier_footers",
+    "font_multiplier_time_values", "font_multiplier_footers", "font_multiplier_ticker",
 ]
 
 
@@ -50,5 +50,5 @@ def copy_pages(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-    dependencies = [("home", "0012_display_and_home_settings")]
+    dependencies = [("home", "0018_display_ampm_label_ticker_font")]
     operations = [migrations.RunPython(copy_pages, migrations.RunPython.noop)]

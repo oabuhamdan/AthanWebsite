@@ -67,7 +67,7 @@
         {% if settings.home.JumaaSettings.jumaa_times.exists %}
             <div class="footer-card jumaa">
                 {% for jumaa in settings.home.JumaaSettings.jumaa_times.all %}
-                    <div>{{ jumaa.label }}: {{ jumaa.time|date:"h:i" }}</div>
+                    <div>{{ jumaa.label }}: {{ jumaa.time|date:"g:i" }}</div>
                 {% endfor %}
             </div>
         {% endif %}

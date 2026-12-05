@@ -91,7 +91,7 @@ body {
 
 .ampm {
     font-size: calc(clamp(0.4rem, 1vw, 0.6rem) * var(--font-multiplier-headers, 1));
-    color: rgba(255, 255, 255, 0.7);
+    color: rgba(0, 0, 0, 0.7);
     margin-left: 0.3ch;
 }
 
@@ -162,10 +162,11 @@ body {
 .time-container {
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
-    text-align: right;
+    align-items: center;
+    text-align: center;
     background: transparent;
     padding: 0;
+    width: 10vw;
 }
 
 .time-label {
@@ -183,19 +184,9 @@ body {
     letter-spacing: -0.02em;
 }
 
-/* Athan = subdued, Iqama = prominent */
-.time-container:first-child .time-label { color: var(--text-muted); font-size: calc(clamp(0.4rem, 0.5vw, 0.5rem) * var(--font-multiplier-labels, 1)); opacity: 0.7; }
-.time-container:first-child .time-value { color: var(--text-muted); font-size: calc(clamp(0.65rem, calc(0.5vh + 0.8vw), 1.3rem) * var(--font-multiplier-time-values, 1)); font-weight: 600; }
-.time-container:last-child .time-label { color: var(--primary-color); font-weight: 700; font-size: calc(clamp(0.45rem, 0.55vw, 0.55rem) * var(--font-multiplier-labels, 1)); }
-.time-container:last-child .time-value { font-weight: 800; font-size: calc(clamp(0.9rem, calc(1vh + 1.5vw), 2.2rem) * var(--font-multiplier-time-values, 1)); }
-
-/* Jumaa cards — side-by-side in single row */
 .Jumaa { padding: 0.8vmin 2vmin; }
-.Jumaa .prayer-card-content { gap: 1vw; }
-.Jumaa .time-container:first-child .time-value,
-.Jumaa .time-container:last-child .time-value { font-size: calc(clamp(0.7rem, calc(0.6vh + 0.8vw), 1.4rem) * var(--font-multiplier-time-values, 1)); color: var(--secondary-color); font-weight: 700; }
-.Jumaa .time-container:first-child .time-label,
-.Jumaa .time-container:last-child .time-label { color: var(--secondary-color); opacity: 0.8; }
+.Jumaa .time-container .time-value { font-size: calc(clamp(0.8rem, calc(0.8vh + 1.2vw), 1.8rem) * var(--font-multiplier-time-values, 1)); color: var(--secondary-color); font-weight: 700; }
+.Jumaa .time-container .time-label { color: var(--secondary-color); opacity: 0.8; }
 
 /* Active prayer */
 .current-prayer {
@@ -302,7 +293,7 @@ body {
 
 /* ─── Footer ─── */
 .footer {
-    height: 6vh;
+    height: 4.5vh;
     flex-shrink: 0;
     width: 100%;
     background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
@@ -326,6 +317,7 @@ body {
     white-space: nowrap;
     padding-left: 100%;
     will-change: transform;
+    font-size: calc(clamp(0.7rem, 0.9vw, 1rem) * var(--font-multiplier-ticker, 1));
     animation: ticker-scroll 30s linear infinite;
     align-items: center;
     height: 100%;
@@ -432,18 +424,20 @@ body {
 
     .time-container {
         width: auto;
+        max-width: none;
+        flex: none;
     }
 
     .time-container:first-child {
         order: 1;
-        align-items: flex-start;
-        text-align: left;
+        align-items: center;
+        text-align: center;
     }
 
     .time-container:last-child {
         order: 3;
-        align-items: flex-end;
-        text-align: right;
+        align-items: center;
+        text-align: center;
     }
 
     .time-container:first-child .time-label, .time-container:last-child .time-label {
