@@ -1,4 +1,4 @@
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 from wagtail.models import Site
@@ -8,7 +8,10 @@ from home.models import DisplaySettings, HomeSettings, IqamaSettings, JumaaSetti
 
 
 def _site(request):
-    return Site.find_for_request(request) or Site.objects.filter(is_default_site=True).first()
+    site = Site.find_for_request(request) or Site.objects.filter(is_default_site=True).first()
+    if site is None:
+        raise Http404("No site configured")
+    return site
 
 
 def _file_url(f):

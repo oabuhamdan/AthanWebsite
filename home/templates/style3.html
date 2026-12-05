@@ -36,7 +36,7 @@
         <div id="prayer-grid" class="s2-hidden-cards">
             {% for prayer in page.prayers.all %}
                 <div class="prayer-card {{ prayer.name }} show-{{ prayer.show }}" id="{{ prayer.name }}"
-                     data-name="{{ prayer.name }}" data-iqama-time="{{ prayer.name|iqama_time }}"
+                     data-name="{{ prayer.name }}"
                      data-show="{{ prayer.show }}" data-play-athan="{{ prayer.play_athan }}"
                      data-play-iqama="{{ prayer.play_iqama }}" data-next-prayer="{{ prayer.next_prayer }}">
                     <div class="prayer-card-header">{{ prayer.label }}</div>

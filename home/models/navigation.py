@@ -11,11 +11,7 @@ from colorfield.fields import ColorField
 class NavbarLink(models.Model):
     settings = ParentalKey('LayoutSettings', on_delete=models.CASCADE, related_name='navbar_links')
     label = models.CharField(max_length=100)
-    url = models.URLField(blank=True)
-    page = models.ForeignKey(
-        'wagtailcore.Page', null=True, blank=True,
-        on_delete=models.SET_NULL, related_name='+'
-    )
+    url = models.CharField(max_length=500, blank=True, help_text="Full URL, or a path such as / or /prayer-times/")
     open_in_new_tab = models.BooleanField(default=False)
 
     panels = [
@@ -23,16 +19,11 @@ class NavbarLink(models.Model):
             FieldPanel('label'),
             FieldPanel('url'),
         ]),
-        FieldRowPanel([
-            FieldPanel('page'),
-            FieldPanel('open_in_new_tab'),
-        ]),
+        FieldPanel('open_in_new_tab'),
     ]
 
     def get_url(self):
-        if self.page:
-            return self.page.url
-        return self.url
+        return self.url or '/'
 
 
 # --- Footer Link ---
@@ -40,24 +31,16 @@ class NavbarLink(models.Model):
 class FooterLink(models.Model):
     settings = ParentalKey('LayoutSettings', on_delete=models.CASCADE, related_name='footer_links')
     label = models.CharField(max_length=100)
-    url = models.URLField(blank=True)
-    page = models.ForeignKey(
-        'wagtailcore.Page', null=True, blank=True,
-        on_delete=models.SET_NULL, related_name='+'
-    )
-
+    url = models.CharField(max_length=500, blank=True, help_text="Full URL, or a path such as / or /prayer-times/")
     panels = [
         FieldRowPanel([
             FieldPanel('label'),
             FieldPanel('url'),
         ]),
-        FieldPanel('page'),
     ]
 
     def get_url(self):
-        if self.page:
-            return self.page.url
-        return self.url
+        return self.url or '/'
 
 
 # --- Sidebar Widget ---

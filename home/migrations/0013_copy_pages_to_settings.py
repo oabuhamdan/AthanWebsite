@@ -25,11 +25,17 @@ def copy_pages(apps, schema_editor):
         display, _ = DisplaySettings.objects.get_or_create(site=site)
         for field in COPIED_FIELDS:
             setattr(display, field, getattr(page, field))
+        display.template_choice = min(max(display.template_choice, 1), 6)
         display.slideshow = list(page.slideshow.raw_data)
         display.ticker = list(page.ticker.raw_data)
         display.save()
+        old_prayers = list(PrayerSettingsPage.objects.filter(page=page).order_by("sort_order"))
+        if not old_prayers:
+            for i, name in enumerate(["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"]):
+                PrayerDisplay.objects.create(setting=display, sort_order=i, name=name, label=name,
+                                             athan_label="Athan", iqama_label="Iqama")
         if not display.prayers.exists():
-            for p in PrayerSettingsPage.objects.filter(page=page).order_by("sort_order"):
+            for p in old_prayers:
                 PrayerDisplay.objects.create(
                     setting=display, sort_order=p.sort_order, name=p.name, label=p.label,
                     athan_label=p.athan_label, iqama_label=p.iqama_label, show=p.show,

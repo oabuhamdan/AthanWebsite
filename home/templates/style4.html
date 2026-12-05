@@ -81,7 +81,7 @@
         <div class="s4-center-top">
             {% for prayer in page.prayers.all %}
             <div id="{{ prayer.name }}" class="prayer-card compact-card show-{{ prayer.show }}"
-                data-name="{{ prayer.name }}" data-iqama-time="{{ prayer.name|iqama_time }}" data-show="{{ prayer.show }}"
+                data-name="{{ prayer.name }}" data-show="{{ prayer.show }}"
                 data-play-athan="{{ prayer.play_athan }}" data-play-iqama="{{ prayer.play_iqama }}"
                 data-next-prayer="{{ prayer.next_prayer }}" data-athan-label="{{ prayer.athan_label }}" data-iqama-label="{{ prayer.iqama_label }}">
                 <div class="compact-prayer-name">{{ prayer.label }}</div>
